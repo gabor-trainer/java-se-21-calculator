@@ -1,0 +1,5 @@
+# Generated manual (PDF and intermediate HTML)
+build/
+
+# PDF tool dependencies
+tools/pdf/node_modules/

@@ -1,0 +1,15 @@
+{
+  "name": "calculator-manual-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the Hungarian user manual PDF of the calculator from its Markdown sources",
+  "type": "module",
+  "scripts": {
+    "build": "node build-pdf.mjs"
+  },
+  "dependencies": {
+    "marked": "18.4.0",
+    "pagedjs": "0.4.3",
+    "playwright-core": "1.65.2"
+  }
+}

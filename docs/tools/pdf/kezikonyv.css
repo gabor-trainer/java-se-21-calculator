@@ -1,0 +1,434 @@
+/* Print stylesheet of the user manual, paginated by Paged.js. */
+
+:root {
+  --accent: #1f6d78;
+  --accent-light: #e6f1f2;
+  --text: #1a1a1a;
+  --muted: #5f5f5f;
+  --rule: #d6d6d6;
+  --tip: #e8f3ec;
+  --tip-border: #2e7d4f;
+  --note: #eef3fb;
+  --note-border: #3f6fb5;
+  --warning: #fdf1e7;
+  --warning-border: #c0661a;
+}
+
+/* ---------- Pages ---------- */
+
+@page {
+  size: A4;
+  margin: 24mm 20mm 22mm 22mm;
+
+  @top-left {
+    content: string(chapter-title);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.5pt;
+    color: var(--muted);
+    vertical-align: bottom;
+    padding-bottom: 4mm;
+  }
+
+  @top-right {
+    content: "Calculator – Felhasználói kézikönyv";
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.5pt;
+    color: var(--muted);
+    vertical-align: bottom;
+    padding-bottom: 4mm;
+  }
+
+  @bottom-center {
+    content: counter(page);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 9pt;
+    color: var(--muted);
+  }
+}
+
+@page cover {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+@page toc {
+  @top-left { content: none; }
+}
+
+@page chapter:first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+}
+
+/* ---------- Base typography ---------- */
+
+html {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+}
+
+p {
+  margin: 0 0 2.6mm;
+  orphans: 3;
+  widows: 3;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+strong {
+  font-weight: 600;
+}
+
+h1, h2, h3 {
+  font-weight: 600;
+  line-height: 1.25;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h2 {
+  font-size: 14pt;
+  color: var(--accent);
+  margin: 8mm 0 3mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 0.4pt solid var(--rule);
+}
+
+h3 {
+  font-size: 11.5pt;
+  margin: 6mm 0 2mm;
+}
+
+ul, ol {
+  margin: 0 0 3mm;
+  padding-left: 6mm;
+}
+
+li {
+  margin-bottom: 1.2mm;
+}
+
+code {
+  font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  font-size: 0.9em;
+  background: #f2f2f2;
+  border-radius: 2px;
+  padding: 0.2mm 1mm;
+  white-space: nowrap;
+}
+
+pre {
+  background: #f5f5f5;
+  border-left: 1.2mm solid var(--accent);
+  padding: 2.5mm 4mm;
+  margin: 0 0 4mm;
+  break-inside: avoid;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  white-space: pre;
+  font-size: 9pt;
+}
+
+kbd {
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 0.85em;
+  border: 0.6pt solid #a8a8a8;
+  border-bottom-width: 1.4pt;
+  border-radius: 1.2mm;
+  background: #fafafa;
+  padding: 0 1.2mm;
+  white-space: nowrap;
+}
+
+/* ---------- Tables ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1mm 0 5mm;
+  font-size: 9.5pt;
+  line-height: 1.4;
+}
+
+thead {
+  display: table-header-group;
+}
+
+th {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-align: left;
+  padding: 1.6mm 2.2mm;
+}
+
+td {
+  padding: 1.5mm 2.2mm;
+  border-bottom: 0.4pt solid var(--rule);
+  vertical-align: top;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+tbody tr:nth-child(even) td {
+  background: #f7f9f9;
+}
+
+/* ---------- Figures ---------- */
+
+figure {
+  margin: 3mm 0 6mm;
+  text-align: center;
+  break-inside: avoid;
+}
+
+figure img {
+  width: 62mm;
+  border-radius: 1mm;
+  box-shadow: 0 0.6mm 2.4mm rgba(0, 0, 0, 0.18);
+}
+
+figcaption {
+  margin-top: 3mm;
+  font-size: 9pt;
+  color: var(--muted);
+}
+
+.figure-number {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---------- Callouts ---------- */
+
+blockquote {
+  margin: 0 0 4mm;
+  padding: 2.5mm 4mm;
+  border-left: 1.2mm solid var(--rule);
+  background: #f6f6f6;
+  break-inside: avoid;
+}
+
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+blockquote.tip {
+  background: var(--tip);
+  border-left-color: var(--tip-border);
+}
+
+blockquote.tip strong:first-child {
+  color: var(--tip-border);
+}
+
+blockquote.note {
+  background: var(--note);
+  border-left-color: var(--note-border);
+}
+
+blockquote.note strong:first-child {
+  color: var(--note-border);
+}
+
+blockquote.warning {
+  background: var(--warning);
+  border-left-color: var(--warning-border);
+}
+
+blockquote.warning strong:first-child {
+  color: var(--warning-border);
+}
+
+/* ---------- Cover ---------- */
+
+.cover {
+  page: cover;
+  position: relative;
+  height: 297mm;
+  width: 210mm;
+  overflow: hidden;
+  break-after: page;
+}
+
+.cover-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 210mm;
+  height: 118mm;
+  background: var(--accent);
+}
+
+.cover-text {
+  position: absolute;
+  top: 38mm;
+  left: 24mm;
+  right: 24mm;
+  color: #fff;
+}
+
+.cover-product {
+  font-size: 15pt;
+  letter-spacing: 0.4mm;
+  text-transform: uppercase;
+  margin: 0 0 2mm;
+  opacity: 0.85;
+}
+
+.cover-title {
+  font-size: 34pt;
+  margin: 0 0 5mm;
+  font-weight: 600;
+}
+
+.cover-description {
+  font-size: 12pt;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.cover-image {
+  position: absolute;
+  top: 98mm;
+  right: 28mm;
+  width: 74mm;
+  border-radius: 1.5mm;
+  box-shadow: 0 1.5mm 6mm rgba(0, 0, 0, 0.28);
+}
+
+.cover-meta {
+  position: absolute;
+  bottom: 30mm;
+  left: 24mm;
+  font-size: 10.5pt;
+  color: var(--muted);
+}
+
+.cover-meta p {
+  margin: 0 0 1mm;
+}
+
+/* ---------- Table of contents ---------- */
+
+.toc {
+  page: toc;
+  break-after: page;
+}
+
+.toc-title {
+  font-size: 22pt;
+  color: var(--text);
+  border: none;
+  margin: 0 0 8mm;
+}
+
+.toc ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.toc li {
+  margin: 0;
+}
+
+.toc a {
+  display: flex;
+  align-items: baseline;
+  color: var(--text);
+}
+
+.toc a::after {
+  content: target-counter(attr(href), page);
+  min-width: 8mm;
+  text-align: right;
+}
+
+.toc-dots {
+  flex: 1;
+  border-bottom: 0.8pt dotted #9a9a9a;
+  margin: 0 2mm;
+  transform: translateY(-1mm);
+}
+
+.toc-chapter {
+  font-weight: 600;
+  margin-top: 3.2mm !important;
+  font-size: 10.5pt;
+}
+
+.toc-label {
+  display: inline-block;
+  min-width: 26mm;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.toc-section {
+  font-size: 9.5pt;
+  padding-left: 26mm;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* ---------- Chapters ---------- */
+
+.chapter, .appendix {
+  page: chapter;
+  break-before: page;
+}
+
+.chapter-head {
+  margin: 4mm 0 10mm;
+  padding-bottom: 5mm;
+  border-bottom: 1.2mm solid var(--accent);
+}
+
+.chapter-label {
+  font-size: 11pt;
+  text-transform: uppercase;
+  letter-spacing: 0.4mm;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 2mm;
+}
+
+.chapter-head h1 {
+  font-size: 26pt;
+  margin: 0;
+  string-set: chapter-title content(text);
+}
+
+/* ---------- Pagination fine-tuning ---------- */
+
+/* Keep tables in one piece where they fit, so a header row is never left alone at a page bottom. */
+table {
+  break-inside: avoid;
+}
+
+th code {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* The annotated overview needs a larger size for its numbered callouts to be legible. */
+figure img[src*="kezelofelulet-reszei"] {
+  width: 84mm;
+}
