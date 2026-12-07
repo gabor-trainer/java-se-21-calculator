@@ -177,6 +177,13 @@
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>${jacoco-maven-plugin.version}</version>
+                <configuration>
+                    <excludes>
+                        <!-- The launcher only wires the frame together; a JFrame cannot be created in the
+                             headless test JVM, so it is the one class excluded from coverage. -->
+                        <exclude>hu/training/calculator/CalculatorApplication.class</exclude>
+                    </excludes>
+                </configuration>
                 <executions>
                     <execution>
                         <id>prepare-agent</id>
