@@ -11,12 +11,15 @@ It has memory, history, undo/redo and keyboard support.
   - pressing `=` again repeats the last operation (`2 + 3 = =` gives `8`);
   - `5 + =` gives `10`.
 - **Precise arithmetic:** `BigDecimal` with 34 significant digits. The display shows up to 16 digits, with digit grouping and
-  scientific notation (`1.e+16`) for very large or small values.
+  scientific notation (`1.e+16`) for very large or small values. Separators follow the operating system's regional format
+  settings (for example `1 234,5` with Hungarian settings).
 - **Clear error messages:** for example *Cannot divide by zero*, *Result is undefined*, *Invalid input* and *Overflow*.
 - **Memory:** `MC`, `MR`, `M+`, `M−` and `MS`. Stored values form a stack, and `M∨` opens the list of them.
 - **History:** the 100 most recent calculations. Click an entry to reuse its result.
 - **Undo/redo:** covers every change, including memory and history (`Ctrl+Z` / `Ctrl+Y`, or the ≡ menu).
 - **Keep on top:** the button next to the title keeps the window above other windows.
+- **Flyouts:** history, memory and the ≡ menu open over the keypad as in Windows. Clicking outside a flyout closes it, and it
+  can also be used from the keyboard. Every key has an accessible name for screen readers.
 
 ## Requirements
 
@@ -37,7 +40,7 @@ On Windows, use `mvnw.cmd` in place of `./mvnw`.
 
 | Key | Action | Key | Action |
 |---|---|---|---|
-| `0`–`9` | Digits (main row and numpad) | `Esc` | Close the open panel, otherwise C |
+| `0`–`9` | Digits (main row and numpad) | `Esc` | C, or close the open flyout |
 | `.` or `,` | Decimal separator | `Delete` | CE |
 | `+ - * /` | Operators | `Backspace` | Delete last digit |
 | `Enter` or `=` | Equals | `F9` | `+/−` |
@@ -47,6 +50,9 @@ On Windows, use `mvnw.cmd` in place of `./mvnw`.
 | `Ctrl+P` | M+ | `Ctrl+Q` | M− |
 | `Ctrl+L` | MC | `Ctrl+H` | Show or hide history |
 | `Ctrl+Z` | Undo | `Ctrl+Y` | Redo |
+
+Inside an open flyout, `↑`/`↓` select an entry, `Enter` picks it and `Esc` closes the flyout. Every key shows its shortcut in
+its tooltip.
 
 ## Architecture
 
@@ -73,7 +79,7 @@ ui ──► controller ──► command ──► core
 | Strategy | Each `BinaryOperation` and `UnaryOperation` constant computes its own result and describes itself in the expression line. In the UI, `EnablePolicy` (when a key is enabled) and `ButtonState` (colours) are strategies too. |
 | Template Method | `BinaryOperation.apply` and `UnaryOperation.apply` call an operation-specific `compute` step, then normalize the result in a shared way. `KeyButtonUI` customizes Swing's `BasicButtonUI`. |
 | Facade | `Calculator` hides the engine, memory and history behind one interface. |
-| Factory | `KeypadFactory` builds the keypad from the declarative `KeySpecs` table. |
+| Factory | `KeypadFactory` builds the keypad from the declarative `KeySpecs` table. `CalculatorPanel.create` assembles the controller and the view from a single `NumberFormatter`. |
 
 ## Quality gates
 
@@ -87,7 +93,8 @@ ui ──► controller ──► command ──► core
   - All window content lives in `CalculatorPanel`, which is fully tested.
 
 The tests use JUnit 5, AssertJ and Mockito, and run headless (`java.awt.headless=true`), so they also run on CI servers
-without a display.
+without a display. The UI tests run on the Event Dispatch Thread (the `@OnEdt` extension). Keyboard tests send real `KeyEvent`s
+through Swing's key-binding resolution.
 
 ### Coverage reports
 

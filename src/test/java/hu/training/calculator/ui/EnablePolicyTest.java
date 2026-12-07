@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import static hu.training.calculator.ui.UiTestSupport.model;
 import static org.assertj.core.api.Assertions.assertThat;
 
+@OnEdt
 class EnablePolicyTest {
 
     @Test

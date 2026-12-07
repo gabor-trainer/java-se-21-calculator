@@ -11,6 +11,7 @@ import static hu.training.calculator.ui.UiTestSupport.count;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+@OnEdt
 class FormulaIconTest {
 
     private static final float SIZE = 30;

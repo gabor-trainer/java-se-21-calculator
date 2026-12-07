@@ -3,7 +3,6 @@ package hu.training.calculator.ui;
 import hu.training.calculator.controller.HistoryItem;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Font;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
@@ -15,25 +14,28 @@ import javax.swing.SwingConstants;
  */
 final class ListEntries {
 
-    private static final int VERTICAL_PADDING = 8;
-    private static final int HORIZONTAL_PADDING = 12;
-
     private ListEntries() {
     }
 
     /**
-     * Builds a history entry: the expression in small grey text above the large result.
+     * Builds a history entry: the expression in small grey text above the large result. Both
+     * labels take the pressed and disabled colours of the entry.
      *
      * @param item the history item
      * @return the entry
      */
     static KeyButton history(HistoryItem item) {
+        String description = item.expression() + " " + item.result();
         KeyButton entry = entry();
         entry.setLayout(new BorderLayout());
-        entry.setToolTipText(item.expression() + " " + item.result());
-        entry.add(label(item.expression(), Theme.regular(Theme.BODY_FONT_SIZE), Theme.TEXT_SECONDARY),
-                BorderLayout.NORTH);
-        entry.add(label(item.result(), Theme.semibold(Theme.LIST_VALUE_FONT_SIZE), Theme.TEXT), BorderLayout.CENTER);
+        entry.setToolTipText(description);
+        entry.getAccessibleContext().setAccessibleName(description);
+        JLabel expression = label("entry.expression", item.expression(), Theme.regular(Theme.BODY_FONT_SIZE));
+        JLabel result = label("entry.result", item.result(), Theme.semibold(Theme.LIST_VALUE_FONT_SIZE));
+        entry.followState(expression, Theme.SECONDARY_TEXT);
+        entry.followState(result, Theme.PRIMARY_TEXT);
+        entry.add(expression, BorderLayout.NORTH);
+        entry.add(result, BorderLayout.CENTER);
         return entry;
     }
 
@@ -53,15 +55,16 @@ final class ListEntries {
     private static KeyButton entry() {
         KeyButton entry = new KeyButton(ButtonStyle.FLAT);
         entry.setHorizontalAlignment(SwingConstants.RIGHT);
-        entry.setBorder(BorderFactory.createEmptyBorder(VERTICAL_PADDING, HORIZONTAL_PADDING, VERTICAL_PADDING,
-                HORIZONTAL_PADDING));
+        entry.setBorder(BorderFactory.createEmptyBorder(Theme.LIST_ENTRY_VERTICAL_PADDING,
+                Theme.LIST_ENTRY_HORIZONTAL_PADDING, Theme.LIST_ENTRY_VERTICAL_PADDING,
+                Theme.LIST_ENTRY_HORIZONTAL_PADDING));
         return entry;
     }
 
-    private static JLabel label(String text, Font font, Color color) {
+    private static JLabel label(String name, String text, Font font) {
         JLabel label = new JLabel(text, SwingConstants.RIGHT);
+        label.setName(name);
         label.setFont(font);
-        label.setForeground(color);
         return label;
     }
 }

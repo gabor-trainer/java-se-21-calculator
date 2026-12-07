@@ -42,10 +42,10 @@ final class TextFit {
      * @param text    the text
      * @param width   the available width
      * @param metrics the metrics of the font
-     * @return the text, shortened if needed
+     * @return the text, shortened if needed; empty text is returned unchanged
      */
     static String keepEnd(String text, int width, FontMetrics metrics) {
-        if (metrics.stringWidth(text) <= width) {
+        if (text.isEmpty() || metrics.stringWidth(text) <= width) {
             return text;
         }
         String tail = text;

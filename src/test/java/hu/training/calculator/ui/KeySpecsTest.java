@@ -5,7 +5,6 @@ import hu.training.calculator.command.BinaryOperationCommand;
 import hu.training.calculator.command.DigitCommand;
 import hu.training.calculator.core.BinaryOperation;
 
-import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -17,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+@OnEdt
 class KeySpecsTest {
 
     private final List<KeySpec> keypad = KeySpecs.keypad(',');
@@ -35,38 +35,64 @@ class KeySpecsTest {
 
     @Test
     void keysCarryTheirCommandsAndLooks() {
-        KeySpec seven = spec("key.7");
+        KeySpec seven = spec(keypad, "key.7");
         assertThat(seven.command()).isEqualTo(new DigitCommand(7));
         assertThat(seven.text()).isEqualTo("7");
         assertThat(seven.style()).isEqualTo(ButtonStyle.DIGIT);
         assertThat(seven.policy()).isEqualTo(EnablePolicy.ALWAYS);
-        assertThat(seven.toolTip()).isNull();
 
-        KeySpec plus = spec("key.add");
+        KeySpec plus = spec(keypad, "key.add");
         assertThat(plus.command()).isEqualTo(new BinaryOperationCommand(BinaryOperation.ADD));
         assertThat(plus.icon()).isInstanceOf(VectorIcon.class);
         assertThat(plus.policy()).isEqualTo(EnablePolicy.NO_ERROR);
 
-        assertThat(spec("key.equals").style()).isEqualTo(ButtonStyle.ACCENT);
-        assertThat(spec("key.square").icon()).isInstanceOf(FormulaIcon.class);
+        assertThat(spec(keypad, "key.equals").style()).isEqualTo(ButtonStyle.ACCENT);
+        assertThat(spec(keypad, "key.square").icon()).isInstanceOf(FormulaIcon.class);
     }
 
     @Test
-    void decimalKeyShowsTheSeparator() {
-        assertThat(spec("key.decimal").text()).isEqualTo(",");
-        assertThat(KeySpecs.keypad('.').get(22).text()).isEqualTo(".");
+    void toolTipsAreGeneratedFromTheFirstShortcut() {
+        assertThat(spec(keypad, "key.clearEntry").toolTip())
+                .isEqualTo("Clear entry (" + KeyEvent.getKeyText(KeyEvent.VK_DELETE) + ")");
+        assertThat(spec(keypad, "key.reciprocal").toolTip()).isEqualTo("Reciprocal (R)");
+        assertThat(spec(keypad, "key.7").toolTip()).as("digits explain themselves").isNull();
+    }
+
+    @Test
+    void iconKeysHaveAnAccessibleName() {
+        assertThat(spec(keypad, "key.backspace").accessibleName()).isEqualTo("Backspace");
+        assertThat(spec(keypad, "key.divide").accessibleName()).isEqualTo("Divide by");
+        assertThat(spec(keypad, "key.7").accessibleName()).as("falls back to the label").isEqualTo("7");
+        for (KeySpec spec : keypad) {
+            assertThat(spec.accessibleName()).as(spec.name()).isNotBlank();
+        }
+    }
+
+    @Test
+    void decimalKeyShowsAndPrefersTheSeparator() {
+        KeySpec comma = spec(keypad, "key.decimal");
+        assertThat(comma.text()).isEqualTo(",");
+        assertThat(comma.shortcuts()).containsExactly(Shortcut.typed(','), Shortcut.typed('.'));
+
+        KeySpec point = spec(KeySpecs.keypad('.'), "key.decimal");
+        assertThat(point.text()).isEqualTo(".");
+        assertThat(point.shortcuts()).containsExactly(Shortcut.typed('.'), Shortcut.typed(','));
     }
 
     @Test
     void shortcutsAreUnique() {
         List<KeyStroke> strokes = new ArrayList<>();
-        keypad.forEach(spec -> strokes.addAll(spec.keyStrokes()));
-        KeySpecs.memory().forEach(spec -> strokes.addAll(spec.keyStrokes()));
+        keypad.forEach(spec -> spec.shortcuts().forEach(shortcut -> strokes.add(shortcut.keyStroke())));
+        KeySpecs.memory().forEach(spec -> spec.shortcuts().forEach(shortcut -> strokes.add(shortcut.keyStroke())));
+        for (PanelShortcut shortcut : PanelShortcut.values()) {
+            strokes.add(shortcut.shortcut().keyStroke());
+        }
         Set<KeyStroke> unique = new HashSet<>(strokes);
 
         assertThat(unique).hasSameSizeAs(strokes);
-        assertThat(spec("key.equals").keyStrokes()).containsExactly(
-                KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), KeyStroke.getKeyStroke('='));
+        assertThat(spec(keypad, "key.equals").shortcuts())
+                .containsExactly(Shortcut.key(KeyEvent.VK_ENTER), Shortcut.typed('='));
+        assertThat(spec(keypad, "key.clear").shortcuts()).containsExactly(Shortcut.key(KeyEvent.VK_ESCAPE));
     }
 
     @Test
@@ -74,10 +100,18 @@ class KeySpecsTest {
         List<KeySpec> memory = KeySpecs.memory();
 
         assertThat(memory).extracting(KeySpec::text).containsExactly("MC", "MR", "M+", "M−", "MS");
-        assertThat(memory.get(0).command()).isEqualTo(BasicCommand.MEMORY_CLEAR);
-        assertThat(memory.get(0).policy()).isEqualTo(EnablePolicy.MEMORY);
-        assertThat(memory.get(4).keyStrokes())
-                .containsExactly(KeyStroke.getKeyStroke(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK));
+        KeySpec clear = spec(memory, "memory.clear");
+        assertThat(clear.command()).isEqualTo(BasicCommand.MEMORY_CLEAR);
+        assertThat(clear.policy()).isEqualTo(EnablePolicy.MEMORY);
+        assertThat(spec(memory, "memory.store").shortcuts()).containsExactly(Shortcut.ctrl(KeyEvent.VK_M));
+    }
+
+    @Test
+    void specWithoutShortcutsUsesTheDescriptionAsToolTip() {
+        KeySpec spec = new KeySpec("n", "", null, BasicCommand.CLEAR, ButtonStyle.DIGIT, EnablePolicy.ALWAYS,
+                "Clear", List.of());
+
+        assertThat(spec.toolTip()).isEqualTo("Clear");
     }
 
     @Test
@@ -94,7 +128,7 @@ class KeySpecsTest {
                 ButtonStyle.DIGIT, null, null, List.of()));
     }
 
-    private KeySpec spec(String name) {
-        return keypad.stream().filter(spec -> spec.name().equals(name)).findFirst().orElseThrow();
+    static KeySpec spec(List<KeySpec> specs, String name) {
+        return specs.stream().filter(spec -> spec.name().equals(name)).findFirst().orElseThrow();
     }
 }

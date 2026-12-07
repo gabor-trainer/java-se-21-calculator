@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+@OnEdt
 class ButtonStateTest {
 
     private final DefaultButtonModel model = new DefaultButtonModel();

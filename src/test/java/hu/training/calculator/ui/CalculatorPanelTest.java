@@ -1,9 +1,9 @@
 package hu.training.calculator.ui;
 
+import hu.training.calculator.command.DigitCommand;
 import hu.training.calculator.controller.CalculatorController;
+import hu.training.calculator.core.NumberFormatter;
 
-import java.awt.Color;
-import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -11,24 +11,36 @@ import java.util.List;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
-import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import static hu.training.calculator.ui.UiTestSupport.controller;
 import static hu.training.calculator.ui.UiTestSupport.count;
+import static hu.training.calculator.ui.UiTestSupport.ctrl;
 import static hu.training.calculator.ui.UiTestSupport.find;
+import static hu.training.calculator.ui.UiTestSupport.formatter;
 import static hu.training.calculator.ui.UiTestSupport.paint;
-import static hu.training.calculator.ui.UiTestSupport.press;
+import static hu.training.calculator.ui.UiTestSupport.pressMouse;
+import static hu.training.calculator.ui.UiTestSupport.strike;
 import static hu.training.calculator.ui.UiTestSupport.type;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+@OnEdt
 class CalculatorPanelTest {
 
-    private final CalculatorController controller = controller();
+    private final CalculatorController controller = CalculatorController.create(formatter());
     private final List<Boolean> keepOnTop = new ArrayList<>();
-    private final CalculatorPanel panel = new CalculatorPanel(controller, ',', keepOnTop::add);
+    private final CalculatorPanel panel = new CalculatorPanel(controller, ',', true, keepOnTop::add);
+
+    CalculatorPanelTest() {
+        panel.addNotify();
+    }
+
+    @AfterEach
+    void detach() {
+        panel.removeNotify();
+    }
 
     @Test
     void showsTheInitialState() {
@@ -39,8 +51,46 @@ class CalculatorPanelTest {
         assertThat(key("memory.list").isEnabled()).isFalse();
         assertThat(key("memory.store").isEnabled()).isTrue();
         assertThat(panel.overlay()).isEqualTo(Overlay.NONE);
-        assertThat(panel.getPreferredSize()).isEqualTo(CalculatorPanel.PREFERRED_SIZE);
+        assertThat(panel.getPreferredSize().width).isEqualTo(Theme.CONTENT_WIDTH);
+        assertThat(panel.getPreferredSize().height).isEqualTo(Theme.CONTENT_HEIGHT);
         assertThat(panel.isFocusable()).isTrue();
+        assertThat(CalculatorPanel.TITLE).isEqualTo("Calculator");
+    }
+
+    @Test
+    void rendersTheControllerStateWhenCreated() {
+        CalculatorController busy = CalculatorController.create(formatter());
+        busy.execute(new DigitCommand(9));
+
+        CalculatorPanel fresh = new CalculatorPanel(busy, ',', true, value -> { });
+
+        assertThat(find(fresh, "display.value", JLabel.class).getText()).isEqualTo("9");
+    }
+
+    @Test
+    void followsTheControllerOnlyWhileDisplayable() {
+        controller.execute(new DigitCommand(9));
+        assertThat(display()).isEqualTo("9");
+
+        panel.removeNotify();
+        controller.execute(new DigitCommand(8));
+        assertThat(display()).as("no longer observing").isEqualTo("9");
+
+        panel.addNotify();
+        assertThat(display()).as("catches up when shown again").isEqualTo("98");
+    }
+
+    @Test
+    void createBuildsTheControllerAndTheViewFromOneFormatter() {
+        CalculatorPanel created = CalculatorPanel.create(new NumberFormatter('.', ','), true, value -> { });
+        created.addNotify();
+        try {
+            assertThat(find(created, "key.decimal", KeyButton.class).getText()).isEqualTo(".");
+            type(created, "1.5");
+            assertThat(find(created, "display.value", JLabel.class).getText()).isEqualTo("1.5");
+        } finally {
+            created.removeNotify();
+        }
     }
 
     @Test
@@ -52,19 +102,12 @@ class CalculatorPanelTest {
     }
 
     @Test
-    void followsChangesMadeElsewhere() {
-        controller.execute(new hu.training.calculator.command.DigitCommand(9));
-
-        assertThat(display()).isEqualTo("9");
-    }
-
-    @Test
-    void typingCalculates() {
+    void typingOnTheMainKeyboardCalculates() {
         type(panel, "12+3=");
         assertThat(display()).isEqualTo("15");
 
         type(panel, "6*7");
-        press(panel, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0));
+        strike(panel, KeyEvent.VK_ENTER);
         assertThat(display()).isEqualTo("42");
 
         type(panel, "9-4/5=");
@@ -72,18 +115,57 @@ class CalculatorPanelTest {
     }
 
     @Test
+    void numericKeypadDigitsAndOperatorsWork() {
+        numpad(KeyEvent.VK_NUMPAD9, '9');
+        numpad(KeyEvent.VK_DIVIDE, '/');
+        numpad(KeyEvent.VK_NUMPAD3, '3');
+        numpad(KeyEvent.VK_MULTIPLY, '*');
+        numpad(KeyEvent.VK_NUMPAD4, '4');
+        numpad(KeyEvent.VK_SUBTRACT, '-');
+        numpad(KeyEvent.VK_NUMPAD1, '1');
+        numpad(KeyEvent.VK_ADD, '+');
+        numpad(KeyEvent.VK_NUMPAD0, '0');
+        numpad(KeyEvent.VK_DECIMAL, ',');
+        numpad(KeyEvent.VK_NUMPAD5, '5');
+        strike(panel, KeyEvent.VK_ENTER);
+
+        assertThat(display()).isEqualTo("11,5");
+    }
+
+    @Test
+    void shiftFiveTypesPercent() {
+        type(panel, "50+10");
+
+        strike(panel, KeyEvent.VK_5, KeyEvent.SHIFT_DOWN_MASK, '%');
+
+        assertThat(display()).isEqualTo("5");
+    }
+
+    @Test
+    void ctrlRRecallsMemoryWithoutTakingTheReciprocal() {
+        type(panel, "5");
+        ctrl(panel, KeyEvent.VK_M);
+        type(panel, "4");
+
+        ctrl(panel, KeyEvent.VK_R);
+
+        assertThat(display()).isEqualTo("5");
+        assertThat(controller.model().expression()).doesNotContain("1/");
+    }
+
+    @Test
     void typingEditsTheEntry() {
         type(panel, "12.5");
         assertThat(display()).isEqualTo("12,5");
 
-        press(panel, KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0));
+        strike(panel, KeyEvent.VK_BACK_SPACE);
         type(panel, ",");
         assertThat(display()).isEqualTo("12,");
 
-        press(panel, KeyStroke.getKeyStroke(KeyEvent.VK_F9, 0));
+        strike(panel, KeyEvent.VK_F9);
         assertThat(display()).startsWith("-12");
 
-        press(panel, KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0));
+        strike(panel, KeyEvent.VK_DELETE);
         assertThat(display()).isEqualTo("0");
     }
 
@@ -95,11 +177,16 @@ class CalculatorPanelTest {
         type(panel, "@");
         assertThat(display()).isEqualTo("3");
 
-        type(panel, "4r");
+        type(panel, "4R");
         assertThat(display()).isEqualTo("0,25");
+    }
 
-        type(panel, "50+10%");
-        assertThat(display()).isEqualTo("5");
+    @Test
+    void aShortcutShowsItsKeyPressed() {
+        type(panel, "7");
+
+        assertThat(key("key.7").state()).isEqualTo(ButtonState.PRESSED);
+        assertThat(key("key.8").state()).isEqualTo(ButtonState.NORMAL);
     }
 
     @Test
@@ -109,8 +196,19 @@ class CalculatorPanelTest {
         specs.addAll(KeySpecs.memory());
 
         for (KeySpec spec : specs) {
-            spec.keyStrokes().forEach(stroke -> assertThat(inputMap.get(stroke)).isEqualTo(spec.name()));
+            spec.shortcuts().forEach(shortcut -> assertThat(inputMap.get(shortcut.keyStroke()))
+                    .as(shortcut.text()).isEqualTo(spec.name()));
         }
+        for (PanelShortcut shortcut : PanelShortcut.values()) {
+            assertThat(inputMap.get(shortcut.shortcut().keyStroke())).isEqualTo(shortcut.name());
+        }
+    }
+
+    @Test
+    void iconKeysHaveAccessibleNames() {
+        assertThat(key("key.backspace").getAccessibleContext().getAccessibleName()).isEqualTo("Backspace");
+        assertThat(key("key.equals").getAccessibleContext().getAccessibleName()).isEqualTo("Equals");
+        assertThat(key("memory.list").getAccessibleContext().getAccessibleName()).isEqualTo("Memory list");
     }
 
     @Test
@@ -141,7 +239,7 @@ class CalculatorPanelTest {
     void escapeClearsWhenNoFlyoutIsOpen() {
         type(panel, "5+5");
 
-        press(panel, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0));
+        strike(panel, KeyEvent.VK_ESCAPE);
 
         assertThat(display()).isEqualTo("0");
         assertThat(controller.model().expression()).isEmpty();
@@ -150,20 +248,20 @@ class CalculatorPanelTest {
     @Test
     void memoryKeysStoreAndRecall() {
         type(panel, "5");
-        press(panel, ctrl(KeyEvent.VK_M));
+        ctrl(panel, KeyEvent.VK_M);
         assertThat(key("memory.clear").isEnabled()).isTrue();
         assertThat(key("memory.list").isEnabled()).isTrue();
 
-        press(panel, ctrl(KeyEvent.VK_P));
+        ctrl(panel, KeyEvent.VK_P);
         type(panel, "8");
-        press(panel, ctrl(KeyEvent.VK_R));
+        ctrl(panel, KeyEvent.VK_R);
         assertThat(display()).isEqualTo("10");
 
-        press(panel, ctrl(KeyEvent.VK_Q));
-        press(panel, ctrl(KeyEvent.VK_R));
+        ctrl(panel, KeyEvent.VK_Q);
+        ctrl(panel, KeyEvent.VK_R);
         assertThat(display()).isEqualTo("0");
 
-        press(panel, ctrl(KeyEvent.VK_L));
+        ctrl(panel, KeyEvent.VK_L);
         assertThat(key("memory.recall").isEnabled()).isFalse();
     }
 
@@ -192,7 +290,7 @@ class CalculatorPanelTest {
         click("memory.store");
 
         click("memory.list");
-        click("memory.add");
+        ctrl(panel, KeyEvent.VK_P);
         assertThat(panel.overlay()).isEqualTo(Overlay.MEMORY);
 
         click("memory.list");
@@ -219,7 +317,7 @@ class CalculatorPanelTest {
         click("header.history");
         assertThat(panel.overlay()).isEqualTo(Overlay.HISTORY);
         KeyButton latest = key("overlay.history.item.0");
-        assertThat(((JLabel) latest.getComponent(1)).getText()).isEqualTo("20");
+        assertThat(find(latest, "entry.result", JLabel.class).getText()).isEqualTo("20");
 
         click("overlay.history.item.1");
         assertThat(display()).isEqualTo("5");
@@ -227,19 +325,56 @@ class CalculatorPanelTest {
     }
 
     @Test
-    void historyFlyoutTogglesFromTheKeyboardAndCloses() {
-        press(panel, ctrl(KeyEvent.VK_H));
+    void flyoutsAreUsableFromTheKeyboard() {
+        type(panel, "2+3=");
+        type(panel, "4*5=");
+        ctrl(panel, KeyEvent.VK_H);
+
+        strike(panel, KeyEvent.VK_DOWN);
+        strike(panel, KeyEvent.VK_DOWN);
+        assertThat(key("overlay.history.item.1").state()).isEqualTo(ButtonState.HOVER);
+        strike(panel, KeyEvent.VK_ENTER);
+
+        assertThat(display()).isEqualTo("5");
+        assertThat(panel.overlay()).isEqualTo(Overlay.NONE);
+        assertThat(controller.model().history()).as("Enter picked, did not evaluate").hasSize(2);
+    }
+
+    @Test
+    void historyFlyoutTogglesFromTheKeyboardAndEscapeOnlyClosesIt() {
+        ctrl(panel, KeyEvent.VK_H);
         assertThat(panel.overlay()).isEqualTo(Overlay.HISTORY);
         assertThat(find(panel, "overlay.history.empty", JLabel.class).getText()).isEqualTo("There's no history yet");
 
-        press(panel, ctrl(KeyEvent.VK_H));
+        ctrl(panel, KeyEvent.VK_H);
         assertThat(panel.overlay()).isEqualTo(Overlay.NONE);
 
         click("header.history");
         type(panel, "5");
-        press(panel, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0));
+        strike(panel, KeyEvent.VK_ESCAPE);
         assertThat(panel.overlay()).isEqualTo(Overlay.NONE);
         assertThat(display()).as("escape only closed the flyout").isEqualTo("5");
+    }
+
+    @Test
+    void aPressOutsideTheFlyoutClosesIt() {
+        click("header.history");
+
+        pressMouse(find(panel, "display.value", JLabel.class));
+        assertThat(panel.overlay()).isEqualTo(Overlay.NONE);
+
+        click("header.menu");
+        pressMouse(key("memory.store"));
+        assertThat(panel.overlay()).isEqualTo(Overlay.NONE);
+    }
+
+    @Test
+    void aPressOnTheFlyoutsOwnToggleDoesNotDismissIt() {
+        click("header.history");
+
+        pressMouse(key("header.history"));
+
+        assertThat(panel.overlay()).isEqualTo(Overlay.HISTORY);
     }
 
     @Test
@@ -279,10 +414,10 @@ class CalculatorPanelTest {
     void ctrlZAndCtrlYUndoAndRedo() {
         type(panel, "34");
 
-        press(panel, ctrl(KeyEvent.VK_Z));
+        ctrl(panel, KeyEvent.VK_Z);
         assertThat(display()).isEqualTo("3");
 
-        press(panel, ctrl(KeyEvent.VK_Y));
+        ctrl(panel, KeyEvent.VK_Y);
         assertThat(display()).isEqualTo("34");
     }
 
@@ -295,22 +430,37 @@ class CalculatorPanelTest {
     }
 
     @Test
-    void paintsTheWholeWindow() {
+    void keepOnTopIsHiddenWhenUnsupported() {
+        CalculatorPanel unsupported = CalculatorPanel.create(formatter(), false, value -> { });
+
+        assertThat(find(unsupported, "header.keepOnTop", KeyButton.class).isVisible()).isFalse();
+    }
+
+    @Test
+    void laysOutTheKeypadBelowTheMemoryRowLikeWindows() {
+        int keypadTop = Theme.HEADER_HEIGHT + Theme.DISPLAY_HEIGHT + Theme.MEMORY_ROW_HEIGHT + Theme.KEY_GAP;
+        int keyHeight = 47;
+        int rows = 6;
+        int height = keypadTop + rows * keyHeight + (rows - 1) * Theme.KEY_GAP + Theme.MARGIN;
         type(panel, "1234,5+");
 
-        BufferedImage image = paint(panel, CalculatorPanel.PREFERRED_SIZE.width,
-                CalculatorPanel.PREFERRED_SIZE.height);
+        BufferedImage image = paint(panel, Theme.CONTENT_WIDTH, height);
 
+        KeyButton percent = key("key.percent");
+        assertThat(SwingUtilities.convertPoint(percent, 0, 0, panel).y).isEqualTo(keypadTop);
+        assertThat(percent.getHeight()).isEqualTo(keyHeight);
         assertThat(count(image, Theme.BACKGROUND)).isPositive();
-        assertThat(count(image, Color.WHITE)).as("digit keys").isPositive();
-        assertThat(count(image, ButtonStyle.ACCENT.background().normal())).as("equals key").isPositive();
-        int keypadTop = SwingUtilities.convertPoint(key("key.percent"), 0, 0, panel).y;
-        assertThat(keypadTop).as("keypad below the memory row, as in Windows").isBetween(171, 173);
+        assertThat(count(image, Theme.DIGIT_KEY)).as("digit keys").isPositive();
+        assertThat(count(image, Theme.ACCENT)).as("equals key").isPositive();
     }
 
     @Test
     void requiresAController() {
-        assertThatNullPointerException().isThrownBy(() -> new CalculatorPanel(null, ',', value -> { }));
+        assertThatNullPointerException().isThrownBy(() -> new CalculatorPanel(null, ',', true, value -> { }));
+    }
+
+    private void numpad(int keyCode, char character) {
+        strike(panel, keyCode, 0, character);
     }
 
     private String display() {
@@ -325,9 +475,5 @@ class CalculatorPanelTest {
         for (String name : names) {
             key(name).doClick(0);
         }
-    }
-
-    private static KeyStroke ctrl(int keyCode) {
-        return KeyStroke.getKeyStroke(keyCode, InputEvent.CTRL_DOWN_MASK);
     }
 }

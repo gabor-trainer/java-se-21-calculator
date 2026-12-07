@@ -8,6 +8,7 @@ import static hu.training.calculator.ui.UiTestSupport.paint;
 import static hu.training.calculator.ui.UiTestSupport.pixel;
 import static org.assertj.core.api.Assertions.assertThat;
 
+@OnEdt
 class RoundedPanelTest {
 
     @Test
@@ -18,7 +19,7 @@ class RoundedPanelTest {
 
         assertThat(panel.isOpaque()).isFalse();
         assertThat(pixel(image, 50, 0)).isEqualTo(Theme.BORDER);
-        assertThat(pixel(image, 50, 30)).isEqualTo(Theme.OVERLAY_BACKGROUND);
+        assertThat(pixel(image, 50, 30)).isEqualTo(Theme.FLYOUT_BACKGROUND);
         assertThat(pixel(image, 0, 0).getAlpha()).isLessThan(255);
     }
 }

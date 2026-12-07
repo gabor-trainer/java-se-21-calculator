@@ -63,8 +63,8 @@ final class KeyGroup {
     }
 
     /**
-     * Binds the keyboard shortcuts of the keys. A shortcut clicks its key, so it shows the
-     * press and does nothing while the key is disabled.
+     * Binds the keyboard shortcuts of the keys. A shortcut presses its key through a
+     * {@link KeyPress}, so it shows the press and does nothing while the key is disabled.
      *
      * @param inputMap  the input map to add the key strokes to
      * @param actionMap the action map to add the actions to
@@ -72,8 +72,8 @@ final class KeyGroup {
     void bindKeys(InputMap inputMap, ActionMap actionMap) {
         for (Key key : keys) {
             String actionName = key.spec().name();
-            actionMap.put(actionName, Actions.of(() -> key.button().doClick(0)));
-            key.spec().keyStrokes().forEach(stroke -> inputMap.put(stroke, actionName));
+            actionMap.put(actionName, Actions.of(new KeyPress(key.button())));
+            key.spec().shortcuts().forEach(shortcut -> inputMap.put(shortcut.keyStroke(), actionName));
         }
     }
 }

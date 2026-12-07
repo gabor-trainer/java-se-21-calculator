@@ -17,9 +17,6 @@ import javax.swing.SwingConstants;
  */
 final class DisplayPanel extends JPanel {
 
-    private static final int TOP_PADDING = 6;
-    private static final int BOTTOM_PADDING = 9;
-
     private final JLabel expressionLabel = new JLabel();
     private final JLabel valueLabel = new JLabel();
     private final Font valueFont = Theme.semibold(Theme.DISPLAY_FONT_SIZE);
@@ -31,8 +28,9 @@ final class DisplayPanel extends JPanel {
     DisplayPanel() {
         super(new BorderLayout());
         setOpaque(false);
-        setBorder(BorderFactory.createEmptyBorder(TOP_PADDING, Theme.DISPLAY_PADDING, BOTTOM_PADDING,
-                Theme.DISPLAY_PADDING));
+        setBorder(BorderFactory.createEmptyBorder(Theme.DISPLAY_TOP_PADDING, Theme.DISPLAY_SIDE_PADDING,
+                Theme.DISPLAY_BOTTOM_PADDING, Theme.DISPLAY_SIDE_PADDING));
+        setPreferredSize(new Dimension(0, Theme.DISPLAY_HEIGHT));
 
         expressionLabel.setName("display.expression");
         expressionLabel.setFont(Theme.regular(Theme.EXPRESSION_FONT_SIZE));
@@ -49,7 +47,6 @@ final class DisplayPanel extends JPanel {
         valueLabel.setPreferredSize(new Dimension(0, getFontMetrics(valueFont).getHeight()));
         valueLabel.setText("0");
 
-        setPreferredSize(new Dimension(0, Theme.DISPLAY_HEIGHT));
         add(expressionLabel, BorderLayout.NORTH);
         add(valueLabel, BorderLayout.SOUTH);
     }
@@ -61,6 +58,7 @@ final class DisplayPanel extends JPanel {
      */
     void update(DisplayModel model) {
         expression = model.expression();
+        expressionLabel.setText(expression);
         valueLabel.setText(model.display());
         fitText();
     }
@@ -76,8 +74,14 @@ final class DisplayPanel extends JPanel {
 
     private void fitText() {
         int width = getWidth() - getInsets().left - getInsets().right;
-        valueLabel.setFont(TextFit.shrink(valueLabel.getText(), valueFont, Theme.DISPLAY_MIN_FONT_SIZE, width,
-                this::getFontMetrics));
+        if (width <= 0) {
+            return;
+        }
+        Font fitted = TextFit.shrink(valueLabel.getText(), valueFont, Theme.DISPLAY_MIN_FONT_SIZE, width,
+                this::getFontMetrics);
+        if (fitted.getSize2D() != valueLabel.getFont().getSize2D()) {
+            valueLabel.setFont(fitted);
+        }
         expressionLabel.setText(TextFit.keepEnd(expression, width, getFontMetrics(expressionLabel.getFont())));
     }
 }

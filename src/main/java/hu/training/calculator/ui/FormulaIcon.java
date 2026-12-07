@@ -19,9 +19,6 @@ import javax.swing.Icon;
 final class FormulaIcon implements Icon {
 
     private static final FontRenderContext CONTEXT = new FontRenderContext(null, true, true);
-    private static final float SCRIPT_SCALE = 0.62f;
-    private static final float SUPERSCRIPT_RISE = 0.38f;
-    private static final float SUBSCRIPT_DROP = 0.12f;
 
     /**
      * A piece of text with its font and vertical offset.
@@ -87,7 +84,7 @@ final class FormulaIcon implements Icon {
      * @return the run
      */
     static Run variable(String text, float size) {
-        return new Run(text, Theme.variable(size * 1.1f), 0);
+        return new Run(text, Theme.variable(size * Theme.FORMULA_VARIABLE_SCALE), 0);
     }
 
     /**
@@ -98,7 +95,8 @@ final class FormulaIcon implements Icon {
      * @return the run
      */
     static Run superscript(String text, float size) {
-        return new Run(text, Theme.regular(size * SCRIPT_SCALE), size * SUPERSCRIPT_RISE);
+        return new Run(text, Theme.regular(size * Theme.FORMULA_SCRIPT_SCALE),
+                size * Theme.FORMULA_SUPERSCRIPT_RISE);
     }
 
     /**
@@ -109,7 +107,8 @@ final class FormulaIcon implements Icon {
      * @return the run
      */
     static Run subscript(String text, float size) {
-        return new Run(text, Theme.regular(size * SCRIPT_SCALE), -size * SUBSCRIPT_DROP);
+        return new Run(text, Theme.regular(size * Theme.FORMULA_SCRIPT_SCALE),
+                -size * Theme.FORMULA_SUBSCRIPT_DROP);
     }
 
     @Override

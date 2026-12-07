@@ -24,6 +24,7 @@ final class KeyButtonUI extends BasicButtonUI {
         float width = key.getWidth();
         float height = key.getHeight();
         float arc = Theme.CORNER_ARC;
+        float border = Theme.BORDER_WIDTH;
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -31,9 +32,10 @@ final class KeyButtonUI extends BasicButtonUI {
             g2.setColor(style.bottomBorder());
             g2.fill(new RoundRectangle2D.Float(0, 0, width, height, arc, arc));
             g2.setColor(style.border());
-            g2.fill(new RoundRectangle2D.Float(0, 0, width, height - 1, arc, arc));
+            g2.fill(new RoundRectangle2D.Float(0, 0, width, height - border, arc, arc));
             g2.setColor(style.background().get(key.state()));
-            g2.fill(new RoundRectangle2D.Float(1, 1, width - 2, height - 2, arc - 2, arc - 2));
+            g2.fill(new RoundRectangle2D.Float(border, border, width - 2 * border, height - 2 * border,
+                    arc - 2 * border, arc - 2 * border));
         } finally {
             g2.dispose();
         }

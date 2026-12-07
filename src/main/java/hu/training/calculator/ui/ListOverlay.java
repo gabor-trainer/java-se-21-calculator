@@ -5,6 +5,7 @@ import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Rectangle;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
@@ -18,8 +19,9 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 
 /**
- * A flyout listing items, such as the history or the memory: clicking an entry selects it, the
- * bin button clears the list, and an explanatory text stands in for an empty list.
+ * A flyout listing items, such as the history or the memory: clicking an entry, or selecting it
+ * with the arrow keys and pressing Enter, selects it; the bin button clears the list; and an
+ * explanatory text stands in for an empty list.
  *
  * @param <T> the item type
  */
@@ -27,8 +29,6 @@ final class ListOverlay<T> extends RoundedPanel {
 
     private static final String EMPTY_CARD = "empty";
     private static final String LIST_CARD = "list";
-    private static final int PADDING = 12;
-    private static final int SCROLL_UNIT = 16;
 
     private final String name;
     private final Function<T, KeyButton> entryFactory;
@@ -37,13 +37,16 @@ final class ListOverlay<T> extends RoundedPanel {
     private final JPanel content = new JPanel(cards);
     private final EntryList entries = new EntryList();
     private final KeyButton clearButton = new KeyButton(ButtonStyle.FLAT);
+    private final List<KeyButton> entryButtons = new ArrayList<>();
+    private final FlyoutSelection selection = new FlyoutSelection(() -> entryButtons);
+    private List<T> items;
 
     /**
      * Creates a flyout.
      *
      * @param name         the component name, also the prefix of the entry names
      * @param emptyText    the text shown while the list is empty
-     * @param clearTip     the tool tip of the bin button
+     * @param clearTip     the tool tip and accessible name of the bin button
      * @param entryFactory builds the entry of an item
      * @param onSelect     called with the index of a clicked entry
      * @param onClear      called when the bin button is clicked
@@ -63,14 +66,18 @@ final class ListOverlay<T> extends RoundedPanel {
         emptyLabel.setFont(Theme.regular(Theme.BODY_FONT_SIZE));
         emptyLabel.setForeground(Theme.TEXT);
         emptyLabel.setVerticalAlignment(SwingConstants.TOP);
-        emptyLabel.setBorder(BorderFactory.createEmptyBorder(PADDING, PADDING + Theme.MARGIN, PADDING, PADDING));
+        emptyLabel.setBorder(BorderFactory.createEmptyBorder(Theme.FLYOUT_PADDING,
+                Theme.FLYOUT_PADDING + Theme.MARGIN, Theme.FLYOUT_PADDING, Theme.FLYOUT_PADDING));
 
         JScrollPane scroll = new JScrollPane(entries, JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setName(name + ".scroll");
         scroll.setBorder(BorderFactory.createEmptyBorder());
         scroll.setOpaque(false);
+        scroll.setFocusable(false);
         scroll.getViewport().setOpaque(false);
-        scroll.getVerticalScrollBar().setUnitIncrement(SCROLL_UNIT);
+        scroll.getVerticalScrollBar().setFocusable(false);
+        scroll.getVerticalScrollBar().setUnitIncrement(Theme.SCROLL_UNIT_INCREMENT);
 
         content.setOpaque(false);
         content.add(emptyLabel, EMPTY_CARD);
@@ -79,7 +86,8 @@ final class ListOverlay<T> extends RoundedPanel {
         clearButton.setName(name + ".clear");
         clearButton.setIcon(new VectorIcon(IconShape.TRASH));
         clearButton.setToolTipText(clearTip);
-        clearButton.setPreferredSize(new Dimension(Theme.HEADER_BUTTON_WIDTH, Theme.HEADER_BUTTON_HEIGHT));
+        clearButton.getAccessibleContext().setAccessibleName(clearTip);
+        clearButton.setPreferredSize(new Dimension(Theme.FLYOUT_BUTTON_WIDTH, Theme.FLYOUT_BUTTON_HEIGHT));
         clearButton.addActionListener(event -> onClear.run());
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         footer.setOpaque(false);
@@ -91,12 +99,19 @@ final class ListOverlay<T> extends RoundedPanel {
     }
 
     /**
-     * Shows the items.
+     * Shows the items. The entries are rebuilt only when the items have changed, so the many
+     * view model updates that do not touch the list cost nothing.
      *
-     * @param items the items, in display order
+     * @param newItems the items, in display order
      */
-    void setItems(List<T> items) {
+    void setItems(List<T> newItems) {
+        if (newItems.equals(items)) {
+            return;
+        }
+        items = List.copyOf(newItems);
+        selection.reset();
         entries.removeAll();
+        entryButtons.clear();
         for (int i = 0; i < items.size(); i++) {
             int index = i;
             KeyButton entry = entryFactory.apply(items.get(i));
@@ -104,11 +119,21 @@ final class ListOverlay<T> extends RoundedPanel {
             entry.setMaximumSize(new Dimension(Integer.MAX_VALUE, entry.getPreferredSize().height));
             entry.addActionListener(event -> onSelect.accept(index));
             entries.add(entry);
+            entryButtons.add(entry);
         }
         entries.revalidate();
         entries.repaint();
         cards.show(content, items.isEmpty() ? EMPTY_CARD : LIST_CARD);
         clearButton.setVisible(!items.isEmpty());
+    }
+
+    /**
+     * Returns the keyboard selection of the entries.
+     *
+     * @return the selection
+     */
+    FlyoutSelection selection() {
+        return selection;
     }
 
     /**
@@ -130,7 +155,7 @@ final class ListOverlay<T> extends RoundedPanel {
 
         @Override
         public int getScrollableUnitIncrement(Rectangle visibleRect, int orientation, int direction) {
-            return SCROLL_UNIT;
+            return Theme.SCROLL_UNIT_INCREMENT;
         }
 
         @Override

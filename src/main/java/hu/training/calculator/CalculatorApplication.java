@@ -1,9 +1,9 @@
 package hu.training.calculator;
 
-import hu.training.calculator.controller.CalculatorController;
 import hu.training.calculator.core.NumberFormatter;
 import hu.training.calculator.ui.AppIcon;
 import hu.training.calculator.ui.CalculatorPanel;
+import hu.training.calculator.ui.SystemLookAndFeel;
 
 import java.util.Locale;
 import javax.swing.JFrame;
@@ -11,8 +11,9 @@ import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 
 /**
- * Starts the calculator: wires the model, the controller and the view into a window. Kept
- * free of logic because a window cannot be created in the headless test environment.
+ * Starts the calculator: puts the view into a window. Kept to pure frame wiring, because a
+ * window cannot be created in the headless test environment; everything else lives in tested
+ * code.
  */
 public final class CalculatorApplication {
 
@@ -29,12 +30,13 @@ public final class CalculatorApplication {
     }
 
     private static void open() {
-        NumberFormatter formatter = NumberFormatter.forLocale(Locale.forLanguageTag("hu-HU"));
-        CalculatorController controller = CalculatorController.create(formatter);
-        JFrame frame = new JFrame("Calculator");
+        SystemLookAndFeel.install();
+        NumberFormatter formatter = NumberFormatter.forLocale(Locale.getDefault(Locale.Category.FORMAT));
+        JFrame frame = new JFrame(CalculatorPanel.TITLE);
         frame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         frame.setIconImages(AppIcon.images());
-        frame.setContentPane(new CalculatorPanel(controller, formatter.decimalSeparator(), frame::setAlwaysOnTop));
+        frame.setContentPane(CalculatorPanel.create(formatter, frame.isAlwaysOnTopSupported(),
+                frame::setAlwaysOnTop));
         frame.pack();
         frame.setMinimumSize(frame.getSize());
         frame.setLocationByPlatform(true);

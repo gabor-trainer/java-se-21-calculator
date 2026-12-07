@@ -16,6 +16,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *
  * <p>A memento is taken before each command; it becomes an undo step only if the command
  * actually changed something, so key presses that have no effect do not clutter the undo stack.
+ *
+ * <p><b>Threading:</b> the controller is not thread-safe. It must be used from a single thread;
+ * in the Swing application that is the event dispatch thread. Listeners are notified
+ * synchronously, on the thread that called {@link #execute}, {@link #undo} or {@link #redo}.
  */
 public final class CalculatorController {
 

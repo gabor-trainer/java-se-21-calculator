@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+@OnEdt
 class FontFaceTest {
 
     private static final FontFace FIRST = new FontFace("First", Font.PLAIN);
@@ -26,14 +27,12 @@ class FontFaceTest {
     }
 
     @Test
-    void createsFontsOfTheFace() {
-        Font font = FALLBACK.font(13.5f);
+    void createsFontsOfItsFamilyStyleAndFractionalSize() {
+        Font font = new FontFace(Font.DIALOG, Font.ITALIC).font(13.5f);
 
-        assertThat(font.getFamily()).isEqualTo(new Font(Font.SANS_SERIF, Font.BOLD, 12).getFamily());
-        assertThat(font.isBold()).isTrue();
-        assertThat(font.getSize2D()).isEqualTo(13.5f);
-        assertThat(FALLBACK.family()).isEqualTo(Font.SANS_SERIF);
-        assertThat(FALLBACK.style()).isEqualTo(Font.BOLD);
+        assertThat(font.getFamily()).isEqualTo(new Font(Font.DIALOG, Font.PLAIN, 12).getFamily());
+        assertThat(font.getStyle()).isEqualTo(Font.ITALIC);
+        assertThat(font.getSize2D()).as("not rounded to whole points").isEqualTo(13.5f);
     }
 
     @Test

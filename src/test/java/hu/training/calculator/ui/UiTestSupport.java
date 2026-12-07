@@ -9,7 +9,8 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Graphics2D;
-import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Optional;
@@ -17,12 +18,13 @@ import java.util.stream.Stream;
 import javax.swing.Action;
 import javax.swing.JComponent;
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Helpers for headless Swing tests: finding components by name, laying out and painting
- * component trees into images, and pressing key bindings.
+ * component trees into images, and simulating the keyboard and the mouse.
  */
 final class UiTestSupport {
 
@@ -108,17 +110,77 @@ final class UiTestSupport {
         return count;
     }
 
-    static void press(JComponent root, KeyStroke stroke) {
-        Object actionName = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(stroke);
-        assertThat(actionName).as("binding of %s", stroke).isNotNull();
-        Action action = root.getActionMap().get(actionName);
-        assertThat(action).as("action %s", actionName).isNotNull();
-        action.actionPerformed(new ActionEvent(root, ActionEvent.ACTION_PERFORMED, String.valueOf(actionName)));
+    static boolean samePixels(BufferedImage first, BufferedImage second) {
+        for (int y = 0; y < first.getHeight(); y++) {
+            for (int x = 0; x < first.getWidth(); x++) {
+                if (first.getRGB(x, y) != second.getRGB(x, y)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
+    /**
+     * Strikes a key as the keyboard does: a pressed, a typed (if the key produces a character)
+     * and a released event, each resolved against the window bindings of the root.
+     */
+    static void strike(JComponent root, int keyCode, int modifiers, char character) {
+        dispatch(root, new KeyEvent(root, KeyEvent.KEY_PRESSED, 0, modifiers, keyCode, character));
+        if (character != KeyEvent.CHAR_UNDEFINED) {
+            dispatch(root, new KeyEvent(root, KeyEvent.KEY_TYPED, 0, modifiers, KeyEvent.VK_UNDEFINED,
+                    character));
+        }
+        dispatch(root, new KeyEvent(root, KeyEvent.KEY_RELEASED, 0, modifiers, keyCode, character));
+    }
+
+    /** Strikes a key that is used without modifiers, with the character it produces, if any. */
+    static void strike(JComponent root, int keyCode) {
+        char character = switch (keyCode) {
+            case KeyEvent.VK_ENTER -> '\n';
+            case KeyEvent.VK_BACK_SPACE -> '\b';
+            case KeyEvent.VK_ESCAPE -> (char) 0x1B;
+            case KeyEvent.VK_DELETE -> (char) 0x7F;
+            default -> KeyEvent.CHAR_UNDEFINED;
+        };
+        strike(root, keyCode, 0, character);
+    }
+
+    /** Strikes a Ctrl shortcut, which types a control character. */
+    static void ctrl(JComponent root, int letterKeyCode) {
+        strike(root, letterKeyCode, KeyEvent.CTRL_DOWN_MASK, (char) (letterKeyCode - 'A' + 1));
+    }
+
+    /** Types text on the main keyboard. */
     static void type(JComponent root, String characters) {
         for (char character : characters.toCharArray()) {
-            press(root, KeyStroke.getKeyStroke(character));
+            strike(root, KeyEvent.getExtendedKeyCodeForChar(character), 0, character);
         }
+    }
+
+    /**
+     * Resolves a key event against the window bindings of the root the way
+     * {@code JComponent.processKeyBindings} does: typed events match on the character alone,
+     * pressed and released events on the key code and the modifiers.
+     *
+     * @return whether an action was performed
+     */
+    static boolean dispatch(JComponent root, KeyEvent event) {
+        KeyStroke stroke = event.getID() == KeyEvent.KEY_TYPED
+                ? KeyStroke.getKeyStroke(event.getKeyChar())
+                : KeyStroke.getKeyStroke(event.getKeyCode(), event.getModifiersEx(),
+                        event.getID() == KeyEvent.KEY_RELEASED);
+        Object actionName = root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).get(stroke);
+        if (actionName == null) {
+            return false;
+        }
+        Action action = root.getActionMap().get(actionName);
+        return SwingUtilities.notifyAction(action, stroke, event, root, event.getModifiersEx());
+    }
+
+    /** Presses the mouse on a component, as the first half of a click. */
+    static void pressMouse(Component component) {
+        component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED, 0,
+                MouseEvent.BUTTON1_DOWN_MASK, 1, 1, 1, 1, 1, false, MouseEvent.BUTTON1));
     }
 }

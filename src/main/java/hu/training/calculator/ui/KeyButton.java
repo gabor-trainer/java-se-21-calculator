@@ -3,6 +3,7 @@ package hu.training.calculator.ui;
 import java.util.Objects;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 
 /**
  * A calculator key: a button painted in one of the {@link ButtonStyle}s independently of the
@@ -51,6 +52,18 @@ class KeyButton extends JButton {
      */
     ButtonState state() {
         return ButtonState.of(getModel());
+    }
+
+    /**
+     * Makes a child component, such as a label inside a list entry, take its foreground from
+     * the given colours whenever the state of this key changes.
+     *
+     * @param child  the child component
+     * @param colors the child's text colour of each state
+     */
+    void followState(JComponent child, StateColors colors) {
+        addChangeListener(event -> child.setForeground(colors.get(state())));
+        child.setForeground(colors.get(state()));
     }
 
     /**

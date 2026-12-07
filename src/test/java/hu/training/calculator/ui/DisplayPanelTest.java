@@ -2,6 +2,7 @@ package hu.training.calculator.ui;
 
 import hu.training.calculator.controller.DisplayModel;
 
+import java.awt.Font;
 import java.util.List;
 import javax.swing.JLabel;
 import org.junit.jupiter.api.Test;
@@ -10,9 +11,10 @@ import static hu.training.calculator.ui.UiTestSupport.find;
 import static hu.training.calculator.ui.UiTestSupport.paint;
 import static org.assertj.core.api.Assertions.assertThat;
 
+@OnEdt
 class DisplayPanelTest {
 
-    private static final int WIDTH = 320;
+    private static final int WIDTH = Theme.CONTENT_WIDTH;
 
     private final DisplayPanel panel = new DisplayPanel();
     private final JLabel value = find(panel, "display.value", JLabel.class);
@@ -37,15 +39,36 @@ class DisplayPanelTest {
     }
 
     @Test
+    void waitsForAWidthBeforeFitting() {
+        String longExpression = "sqr(".repeat(20) + "3" + ")".repeat(20);
+
+        panel.update(display("9 999 999 999 999 999", longExpression));
+
+        assertThat(value.getFont().getSize2D()).isEqualTo(Theme.DISPLAY_FONT_SIZE);
+        assertThat(expression.getText()).isEqualTo(longExpression);
+    }
+
+    @Test
     void shrinksLongNumbersToFitTheWidth() {
         panel.setSize(WIDTH, Theme.DISPLAY_HEIGHT);
 
         panel.update(display("9 999 999 999 999 999", ""));
 
         assertThat(value.getFont().getSize2D()).isLessThan(Theme.DISPLAY_FONT_SIZE);
-        int available = WIDTH - 2 * Theme.DISPLAY_PADDING;
+        int available = WIDTH - 2 * Theme.DISPLAY_SIDE_PADDING;
         assertThat(value.getFontMetrics(value.getFont()).stringWidth(value.getText()))
                 .isLessThanOrEqualTo(available);
+    }
+
+    @Test
+    void keepsTheFontWhenTheSizeStaysTheSame() {
+        panel.setSize(WIDTH, Theme.DISPLAY_HEIGHT);
+        panel.update(display("12", ""));
+        Font font = value.getFont();
+
+        panel.update(display("123", ""));
+
+        assertThat(value.getFont()).isSameAs(font);
     }
 
     @Test

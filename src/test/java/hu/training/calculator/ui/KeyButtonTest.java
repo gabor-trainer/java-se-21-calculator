@@ -2,9 +2,12 @@ package hu.training.calculator.ui;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
+import javax.swing.JLabel;
+import javax.swing.LookAndFeel;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.plaf.metal.MetalLookAndFeel;
+import javax.swing.plaf.nimbus.NimbusLookAndFeel;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -12,9 +15,11 @@ import org.junit.jupiter.params.provider.EnumSource;
 import static hu.training.calculator.ui.UiTestSupport.count;
 import static hu.training.calculator.ui.UiTestSupport.paint;
 import static hu.training.calculator.ui.UiTestSupport.pixel;
+import static hu.training.calculator.ui.UiTestSupport.samePixels;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+@OnEdt
 class KeyButtonTest {
 
     private static final int WIDTH = 76;
@@ -26,7 +31,7 @@ class KeyButtonTest {
     }
 
     @Test
-    void neverTakesTheFocus() {
+    void neverTakesTheFocusButShowsRollover() {
         KeyButton key = new KeyButton(ButtonStyle.DIGIT);
 
         assertThat(key.isFocusable()).isFalse();
@@ -35,17 +40,18 @@ class KeyButtonTest {
     }
 
     @Test
-    void keepsItsOwnPaintingWhenTheLookAndFeelChanges() throws UnsupportedLookAndFeelException {
-        KeyButton key = new KeyButton(ButtonStyle.DIGIT);
-        String original = UIManager.getLookAndFeel().getClass().getName();
+    void looksTheSameUnderAnyLookAndFeel() throws UnsupportedLookAndFeelException {
+        LookAndFeel original = UIManager.getLookAndFeel();
         try {
             UIManager.setLookAndFeel(new MetalLookAndFeel());
-            key.updateUI();
-        } finally {
-            setLookAndFeel(original);
-        }
+            BufferedImage metal = paintKey();
+            UIManager.setLookAndFeel(new NimbusLookAndFeel());
+            BufferedImage nimbus = paintKey();
 
-        assertThat(key.getUI()).isInstanceOf(KeyButtonUI.class);
+            assertThat(samePixels(metal, nimbus)).isTrue();
+        } finally {
+            UIManager.setLookAndFeel(original);
+        }
     }
 
     @Test
@@ -61,6 +67,18 @@ class KeyButtonTest {
         KeyButton digit = new KeyButton(ButtonStyle.DIGIT);
         digit.setEnabled(false);
         assertThat(digit.getForeground()).isEqualTo(Theme.TEXT_DISABLED);
+    }
+
+    @Test
+    void childLabelsCanFollowTheState() {
+        KeyButton key = new KeyButton(ButtonStyle.FLAT);
+        JLabel label = new JLabel("Ctrl+Z");
+
+        key.followState(label, Theme.SECONDARY_TEXT);
+        assertThat(label.getForeground()).isEqualTo(Theme.TEXT_SECONDARY);
+
+        key.setEnabled(false);
+        assertThat(label.getForeground()).isEqualTo(Theme.TEXT_DISABLED);
     }
 
     @ParameterizedTest
@@ -92,17 +110,6 @@ class KeyButtonTest {
     }
 
     @Test
-    void paintsTextInTheForegroundColour() {
-        KeyButton key = new KeyButton(ButtonStyle.DIGIT);
-        key.setText("8");
-        key.setFont(Theme.semibold(30));
-
-        BufferedImage image = paint(key, WIDTH, HEIGHT);
-
-        assertThat(count(image, Theme.TEXT)).isPositive();
-    }
-
-    @Test
     void paintsDisabledTextGreyedWithoutEmbossing() {
         KeyButton key = new KeyButton(ButtonStyle.FUNCTION);
         key.setText("%");
@@ -112,18 +119,29 @@ class KeyButtonTest {
         BufferedImage image = paint(key, WIDTH, HEIGHT);
 
         assertThat(count(image, Theme.TEXT_DISABLED)).isPositive();
-        assertThat(count(image, Color.WHITE)).isZero();
+        assertThat(count(image, Color.WHITE)).as("no embossed highlight").isZero();
     }
 
     @Test
-    void paintsIconsInTheForegroundColourEvenWhenPressed() {
+    void paintsIconsInTheForegroundColourWithoutShiftingThemWhenPressed() {
         KeyButton key = new KeyButton(ButtonStyle.FUNCTION);
-        key.setIcon(new VectorIcon(IconShape.PLUS));
+        key.setIcon(new VectorIcon(IconShape.MINUS));
+        BufferedImage normal = paint(key, WIDTH, HEIGHT, 4);
         putInto(key, ButtonState.PRESSED);
 
-        BufferedImage image = paint(key, WIDTH, HEIGHT, 4);
+        BufferedImage pressed = paint(key, WIDTH, HEIGHT, 4);
 
-        assertThat(count(image, Theme.TEXT_PRESSED)).isPositive();
+        assertThat(count(pressed, Theme.TEXT_PRESSED)).isEqualTo(count(normal, Theme.TEXT));
+        int middle = ((HEIGHT - Theme.ICON_SIZE) / 2 + Theme.ICON_SIZE / 2) * 4;
+        assertThat(pixel(pressed, WIDTH * 2, middle)).isEqualTo(Theme.TEXT_PRESSED);
+        assertThat(pixel(normal, WIDTH * 2, middle)).isEqualTo(Theme.TEXT);
+    }
+
+    private static BufferedImage paintKey() {
+        KeyButton key = new KeyButton(ButtonStyle.DIGIT);
+        key.setText("8");
+        key.getModel().setRollover(true);
+        return paint(key, WIDTH, HEIGHT);
     }
 
     private static void putInto(KeyButton key, ButtonState state) {
@@ -131,13 +149,5 @@ class KeyButtonTest {
         key.getModel().setRollover(state == ButtonState.HOVER);
         key.getModel().setArmed(state == ButtonState.PRESSED);
         key.getModel().setPressed(state == ButtonState.PRESSED);
-    }
-
-    private static void setLookAndFeel(String className) {
-        try {
-            UIManager.setLookAndFeel(className);
-        } catch (ReflectiveOperationException | UnsupportedLookAndFeelException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

@@ -7,10 +7,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@OnEdt
 class TextFitTest {
 
     private final JLabel host = new JLabel();
     private final Font font = Theme.semibold(46);
+    private final FontMetrics bodyMetrics = host.getFontMetrics(Theme.regular(14));
 
     @Test
     void keepsTheFullSizeWhenTheTextFits() {
@@ -18,7 +20,7 @@ class TextFitTest {
     }
 
     @Test
-    void shrinksUntilTheTextFits() {
+    void shrinksToTheLargestSizeThatFits() {
         String text = "1 234 567 890 123 456";
 
         Font fitted = TextFit.shrink(text, font, 12, 296, host::getFontMetrics);
@@ -37,27 +39,29 @@ class TextFitTest {
 
     @Test
     void keepsTextThatFits() {
-        FontMetrics metrics = host.getFontMetrics(Theme.regular(14));
+        assertThat(TextFit.keepEnd("5 + 3 =", 300, bodyMetrics)).isEqualTo("5 + 3 =");
+    }
 
-        assertThat(TextFit.keepEnd("5 + 3 =", 300, metrics)).isEqualTo("5 + 3 =");
+    @Test
+    void returnsEmptyTextUnchanged() {
+        assertThat(TextFit.keepEnd("", -1, bodyMetrics)).isEmpty();
     }
 
     @Test
     void dropsTheStartOfLongText() {
-        FontMetrics metrics = host.getFontMetrics(Theme.regular(14));
         String text = "sqr(sqr(sqr(sqr(sqr(12345678)))))";
 
-        String shown = TextFit.keepEnd(text, 100, metrics);
+        String shown = TextFit.keepEnd(text, 100, bodyMetrics);
 
         assertThat(shown).startsWith(TextFit.ELLIPSIS);
         assertThat(text).endsWith(shown.substring(1));
-        assertThat(metrics.stringWidth(shown)).isLessThanOrEqualTo(100);
+        assertThat(bodyMetrics.stringWidth(shown)).isLessThanOrEqualTo(100);
+        assertThat(bodyMetrics.stringWidth(TextFit.ELLIPSIS + text.substring(text.length() - shown.length())))
+                .as("one more character would not fit").isGreaterThan(100);
     }
 
     @Test
     void leavesOnlyTheEllipsisWhenNothingFits() {
-        FontMetrics metrics = host.getFontMetrics(Theme.regular(14));
-
-        assertThat(TextFit.keepEnd("12345", 1, metrics)).isEqualTo(TextFit.ELLIPSIS);
+        assertThat(TextFit.keepEnd("12345", 1, bodyMetrics)).isEqualTo(TextFit.ELLIPSIS);
     }
 }

@@ -4,6 +4,7 @@ import hu.training.calculator.controller.DisplayModel;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.util.List;
 import java.util.Objects;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -12,15 +13,14 @@ import javax.swing.JLabel;
 import javax.swing.SwingConstants;
 
 /**
- * The navigation flyout opened by the menu button, offering undo and redo.
+ * The navigation flyout opened by the menu button, offering undo and redo with their
+ * shortcuts.
  */
 final class MenuOverlay extends RoundedPanel {
 
-    private static final int ITEM_HEIGHT = 40;
-    private static final int PADDING = 12;
-
-    private final Item undoItem;
-    private final Item redoItem;
+    private final KeyButton undoItem;
+    private final KeyButton redoItem;
+    private final FlyoutSelection selection;
 
     /**
      * Creates the menu.
@@ -33,8 +33,9 @@ final class MenuOverlay extends RoundedPanel {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setName("overlay.menu");
         setBorder(BorderFactory.createEmptyBorder(Theme.MARGIN, Theme.MARGIN, Theme.MARGIN, Theme.MARGIN));
-        undoItem = new Item("menu.undo", "Undo", "Ctrl+Z", onUndo);
-        redoItem = new Item("menu.redo", "Redo", "Ctrl+Y", onRedo);
+        undoItem = item("menu.undo", PanelShortcut.UNDO, onUndo);
+        redoItem = item("menu.redo", PanelShortcut.REDO, onRedo);
+        selection = new FlyoutSelection(() -> List.of(undoItem, redoItem));
         add(undoItem);
         add(redoItem);
         add(Box.createVerticalGlue());
@@ -46,45 +47,42 @@ final class MenuOverlay extends RoundedPanel {
      * @param model the current view model
      */
     void update(DisplayModel model) {
-        undoItem.setAvailable(model.canUndo());
-        redoItem.setAvailable(model.canRedo());
+        undoItem.setEnabled(model.canUndo());
+        redoItem.setEnabled(model.canRedo());
     }
 
     /**
-     * A menu item: its title on the left and its shortcut, in grey, on the right.
+     * Returns the keyboard selection of the items.
+     *
+     * @return the selection
      */
-    static final class Item extends KeyButton {
+    FlyoutSelection selection() {
+        return selection;
+    }
 
-        private final JLabel shortcut;
-
-        Item(String name, String title, String shortcutText, Runnable action) {
-            super(ButtonStyle.FLAT);
-            Objects.requireNonNull(action, "action");
-            setName(name);
-            setText(title);
-            setFont(Theme.regular(Theme.BODY_FONT_SIZE));
-            setHorizontalAlignment(SwingConstants.LEFT);
-            setLayout(new BorderLayout());
-            setBorder(BorderFactory.createEmptyBorder(0, PADDING, 0, PADDING));
-            shortcut = new JLabel(shortcutText);
-            shortcut.setName(name + ".shortcut");
-            shortcut.setFont(Theme.regular(Theme.BODY_FONT_SIZE));
-            add(shortcut, BorderLayout.EAST);
-            setPreferredSize(new Dimension(0, ITEM_HEIGHT));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, ITEM_HEIGHT));
-            setAlignmentX(LEFT_ALIGNMENT);
-            addActionListener(event -> action.run());
-            setAvailable(true);
-        }
-
-        /**
-         * Enables or disables the item, greying its shortcut with it.
-         *
-         * @param available whether the item can be used
-         */
-        void setAvailable(boolean available) {
-            setEnabled(available);
-            shortcut.setForeground(available ? Theme.TEXT_SECONDARY : Theme.TEXT_DISABLED);
-        }
+    /**
+     * Builds an item: the action on the left and its shortcut, in grey, on the right; both
+     * follow the pressed and disabled colours of the item.
+     */
+    private static KeyButton item(String name, PanelShortcut action, Runnable task) {
+        Objects.requireNonNull(task, "task");
+        KeyButton item = new KeyButton(ButtonStyle.FLAT);
+        item.setName(name);
+        item.setText(action.description());
+        item.setToolTipText(action.toolTip());
+        item.setFont(Theme.regular(Theme.BODY_FONT_SIZE));
+        item.setHorizontalAlignment(SwingConstants.LEFT);
+        item.setLayout(new BorderLayout());
+        item.setBorder(BorderFactory.createEmptyBorder(0, Theme.MENU_ITEM_PADDING, 0, Theme.MENU_ITEM_PADDING));
+        JLabel shortcut = new JLabel(action.shortcut().text());
+        shortcut.setName(name + ".shortcut");
+        shortcut.setFont(Theme.regular(Theme.BODY_FONT_SIZE));
+        item.followState(shortcut, Theme.SECONDARY_TEXT);
+        item.add(shortcut, BorderLayout.EAST);
+        item.setPreferredSize(new Dimension(0, Theme.MENU_ITEM_HEIGHT));
+        item.setMaximumSize(new Dimension(Integer.MAX_VALUE, Theme.MENU_ITEM_HEIGHT));
+        item.setAlignmentX(LEFT_ALIGNMENT);
+        item.addActionListener(event -> task.run());
+        return item;
     }
 }

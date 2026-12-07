@@ -38,6 +38,7 @@ final class KeypadFactory {
         button.setIcon(spec.icon());
         button.setFont(font);
         button.setToolTipText(spec.toolTip());
+        button.getAccessibleContext().setAccessibleName(spec.accessibleName());
         button.addActionListener(event -> executor.accept(spec.command()));
         return button;
     }

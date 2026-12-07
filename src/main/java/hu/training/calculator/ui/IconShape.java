@@ -41,7 +41,7 @@ enum IconShape {
         }
     },
 
-    /** A window with an arrow pointing away from its small inner window: back to the normal window. */
+    /** A window with an arrow pointing away from its small inner window: stop keeping it on top. */
     BACK_TO_WINDOW {
         @Override
         void draw(Graphics2D g) {

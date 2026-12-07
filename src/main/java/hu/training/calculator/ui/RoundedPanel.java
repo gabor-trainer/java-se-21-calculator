@@ -29,10 +29,12 @@ class RoundedPanel extends JPanel {
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             float arc = Theme.CORNER_ARC;
+            float border = Theme.BORDER_WIDTH;
             g2.setColor(Theme.BORDER);
             g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), arc, arc));
-            g2.setColor(Theme.OVERLAY_BACKGROUND);
-            g2.fill(new RoundRectangle2D.Float(1, 1, getWidth() - 2f, getHeight() - 2f, arc - 2, arc - 2));
+            g2.setColor(Theme.FLYOUT_BACKGROUND);
+            g2.fill(new RoundRectangle2D.Float(border, border, getWidth() - 2 * border, getHeight() - 2 * border,
+                    arc - 2 * border, arc - 2 * border));
         } finally {
             g2.dispose();
         }
