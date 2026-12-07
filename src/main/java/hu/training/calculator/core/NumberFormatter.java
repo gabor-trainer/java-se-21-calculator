@@ -59,7 +59,7 @@ public final class NumberFormatter {
      * Formats a computed value.
      *
      * @param value the value
-     * @return the display text, such as {@code 1 234,5} or {@code 1,5e+20}
+     * @return the display text, such as {@code 1 234,5}, {@code 1,5e+20} or {@code 1,e+16}
      */
     public String format(BigDecimal value) {
         BigDecimal rounded = value.round(DISPLAY_CONTEXT).stripTrailingZeros();
@@ -84,8 +84,10 @@ public final class NumberFormatter {
     }
 
     private String scientific(BigDecimal value, int exponent) {
-        String mantissa = group(value.movePointLeft(exponent).toPlainString());
-        return mantissa + 'e' + (exponent > 0 ? '+' : '-') + Math.abs(exponent);
+        String mantissa = value.movePointLeft(exponent).toPlainString();
+        // Like the Windows calculator, scientific notation always shows the decimal separator.
+        String pointedMantissa = mantissa.indexOf('.') < 0 ? mantissa + '.' : mantissa;
+        return group(pointedMantissa) + 'e' + (exponent > 0 ? '+' : '-') + Math.abs(exponent);
     }
 
     private String group(String plain) {

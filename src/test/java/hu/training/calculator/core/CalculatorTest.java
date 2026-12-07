@@ -191,6 +191,64 @@ class CalculatorTest {
     }
 
     @Test
+    void facadeDrivesTheEngine() {
+        calculator.inputDigit(9);
+        calculator.inputDecimalPoint();
+        calculator.inputDigit(0);
+        calculator.backspace();
+        calculator.applyUnary(UnaryOperation.SQUARE_ROOT);
+        calculator.applyBinary(BinaryOperation.MULTIPLY);
+        calculator.inputDigit(5);
+        calculator.clearEntry();
+        calculator.inputDigit(4);
+
+        assertThat(calculator.expressionText()).isEqualTo("3 ×");
+        assertThat(calculator.displayText()).isEqualTo("4");
+
+        calculator.percent();
+        assertThat(calculator.displayText()).isEqualTo("0.04");
+
+        calculator.clear();
+        assertThat(calculator.displayText()).isEqualTo("0");
+        assertThat(calculator.expressionText()).isEmpty();
+        assertThat(calculator.isError()).isFalse();
+    }
+
+    @Test
+    void exposesItsFormatter() {
+        NumberFormatter formatter = new NumberFormatter(',', ' ');
+
+        assertThat(new Calculator(formatter).formatter()).isSameAs(formatter);
+    }
+
+    @Test
+    void rejectsNullFormatter() {
+        assertThatNullPointerException().isThrownBy(() -> new Calculator(null));
+    }
+
+    @Test
+    void memoryOverflowIsShownAsAnError() {
+        engine.recall(new BigDecimal("9e9999"));
+        calculator.memoryStore();
+
+        calculator.memoryAdd();
+
+        assertThat(calculator.isError()).isTrue();
+        assertThat(calculator.displayText()).isEqualTo("Overflow");
+        assertThat(calculator.memoryValues()).containsExactly(new BigDecimal("9e9999"));
+    }
+
+    @Test
+    void recallingAMissingPositionDoesNothing() {
+        type(4);
+
+        calculator.memoryRecall(0);
+        calculator.historyRecall(0);
+
+        assertThat(calculator.displayText()).isEqualTo("4");
+    }
+
+    @Test
     void rejectsNullMemento() {
         assertThatNullPointerException().isThrownBy(() -> calculator.restore(null));
     }

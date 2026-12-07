@@ -55,6 +55,40 @@ class ArithmeticTest {
     }
 
     @Test
+    void normalizeRemovesTrailingZeros() {
+        assertThat(Arithmetic.normalize(new BigDecimal("12.500"))).isEqualTo(new BigDecimal("12.5"));
+        assertThat(Arithmetic.normalize(new BigDecimal("1200"))).isEqualTo(new BigDecimal("1.2E+3"));
+    }
+
+    @Test
+    void addSumsValues() {
+        assertThat(Arithmetic.add(new BigDecimal("0.1"), new BigDecimal("0.2"))).isEqualTo(new BigDecimal("0.3"));
+        assertThat(Arithmetic.add(new BigDecimal("5"), new BigDecimal("-5"))).isSameAs(BigDecimal.ZERO);
+        assertThat(Arithmetic.add(BigDecimal.ZERO, BigDecimal.ZERO)).isSameAs(BigDecimal.ZERO);
+    }
+
+    @Test
+    void addTreatsRoundingNoiseAsZero() {
+        BigDecimal almostOne = new BigDecimal("0.9999999999999999999999999999999999");
+
+        assertThat(Arithmetic.add(almostOne, BigDecimal.ONE.negate())).isSameAs(BigDecimal.ZERO);
+    }
+
+    @Test
+    void addKeepsSmallButSignificantDifferences() {
+        BigDecimal left = new BigDecimal("1.0000000000000000000000000000001");
+
+        assertThat(Arithmetic.add(left, BigDecimal.ONE.negate())).isEqualTo(new BigDecimal("1E-31"));
+    }
+
+    @Test
+    void addChecksTheRange() {
+        BigDecimal large = new BigDecimal("9e9999");
+
+        assertThatThrownBy(() -> Arithmetic.add(large, large)).isInstanceOf(CalculationException.class);
+    }
+
+    @Test
     void percentDividesByOneHundred() {
         assertThat(Arithmetic.percent(new BigDecimal("50"))).isEqualByComparingTo("0.5");
     }

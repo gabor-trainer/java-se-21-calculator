@@ -23,6 +23,6 @@ public record UnaryOperationCommand(UnaryOperation operation) implements Command
 
     @Override
     public void execute(Calculator calculator) {
-        calculator.engine().applyUnary(operation);
+        calculator.applyUnary(operation);
     }
 }

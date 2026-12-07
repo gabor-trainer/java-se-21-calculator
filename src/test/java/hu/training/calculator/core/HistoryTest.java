@@ -31,6 +31,17 @@ class HistoryTest {
     }
 
     @Test
+    void keepsOnlyTheMostRecentCalculations() {
+        for (int i = 0; i <= History.CAPACITY; i++) {
+            history.add(new Calculation(i + " =", BigDecimal.valueOf(i)));
+        }
+
+        assertThat(history.size()).isEqualTo(History.CAPACITY);
+        assertThat(history.get(0).expression()).isEqualTo(History.CAPACITY + " =");
+        assertThat(history.get(History.CAPACITY - 1).expression()).isEqualTo("1 =");
+    }
+
+    @Test
     void clearRemovesEverything() {
         history.add(FIRST);
 

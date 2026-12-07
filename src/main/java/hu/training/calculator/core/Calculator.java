@@ -11,6 +11,7 @@ import java.util.function.Consumer;
  */
 public final class Calculator {
 
+    private final NumberFormatter formatter;
     private final CalculatorEngine engine;
     private final Memory memory = new Memory();
     private final History history = new History();
@@ -21,20 +22,98 @@ public final class Calculator {
      * @param formatter formats numbers for the display
      */
     public Calculator(NumberFormatter formatter) {
+        this.formatter = Objects.requireNonNull(formatter, "formatter");
         this.engine = new CalculatorEngine(formatter);
     }
 
     /**
-     * Returns the arithmetic engine.
+     * Returns the formatter used for every number this calculator shows.
      *
-     * @return the engine
+     * @return the formatter
      */
-    public CalculatorEngine engine() {
-        return engine;
+    public NumberFormatter formatter() {
+        return formatter;
+    }
+
+    /**
+     * Types a digit.
+     *
+     * @param digit the digit, from 0 to 9
+     * @see CalculatorEngine#inputDigit(int)
+     */
+    public void inputDigit(int digit) {
+        engine.inputDigit(digit);
+    }
+
+    /**
+     * Types the decimal separator.
+     *
+     * @see CalculatorEngine#inputDecimalPoint()
+     */
+    public void inputDecimalPoint() {
+        engine.inputDecimalPoint();
+    }
+
+    /**
+     * Deletes the last typed character.
+     *
+     * @see CalculatorEngine#backspace()
+     */
+    public void backspace() {
+        engine.backspace();
+    }
+
+    /**
+     * Clears the current entry (CE).
+     *
+     * @see CalculatorEngine#clearEntry()
+     */
+    public void clearEntry() {
+        engine.clearEntry();
+    }
+
+    /**
+     * Clears the calculation (C). Memory and history are kept.
+     *
+     * @see CalculatorEngine#clear()
+     */
+    public void clear() {
+        engine.clear();
+    }
+
+    /**
+     * Presses a binary operator.
+     *
+     * @param operation the operation
+     * @see CalculatorEngine#applyBinary(BinaryOperation)
+     */
+    public void applyBinary(BinaryOperation operation) {
+        engine.applyBinary(operation);
+    }
+
+    /**
+     * Applies a unary operation.
+     *
+     * @param operation the operation
+     * @see CalculatorEngine#applyUnary(UnaryOperation)
+     */
+    public void applyUnary(UnaryOperation operation) {
+        engine.applyUnary(operation);
+    }
+
+    /**
+     * Presses the percent key.
+     *
+     * @see CalculatorEngine#percent()
+     */
+    public void percent() {
+        engine.percent();
     }
 
     /**
      * Presses equals and records a completed calculation in the history.
+     *
+     * @see CalculatorEngine#evaluate()
      */
     public void evaluate() {
         engine.evaluate().ifPresent(history::add);
@@ -48,14 +127,16 @@ public final class Calculator {
     }
 
     /**
-     * Adds the shown value to the most recent memory slot (M+).
+     * Adds the shown value to the most recent memory slot (M+). An overflow is shown as an error
+     * and leaves the memory unchanged.
      */
     public void memoryAdd() {
         withShownValue(memory::add);
     }
 
     /**
-     * Subtracts the shown value from the most recent memory slot (M−).
+     * Subtracts the shown value from the most recent memory slot (M−). An overflow is shown as an
+     * error and leaves the memory unchanged.
      */
     public void memorySubtract() {
         withShownValue(memory::subtract);
@@ -65,18 +146,17 @@ public final class Calculator {
      * Recalls the most recent memory value (MR); does nothing if memory is empty.
      */
     public void memoryRecall() {
-        if (!memory.isEmpty()) {
-            memoryRecall(0);
-        }
+        memoryRecall(0);
     }
 
     /**
-     * Recalls a memory value.
+     * Recalls a memory value; does nothing if there is no value at that position.
      *
      * @param index the position, 0 being the most recent
+     * @throws IndexOutOfBoundsException if the index is negative
      */
     public void memoryRecall(int index) {
-        if (!engine.isError()) {
+        if (!engine.isError() && index < memory.size()) {
             engine.recall(memory.get(index));
         }
     }
@@ -91,12 +171,16 @@ public final class Calculator {
     }
 
     /**
-     * Recalls the result of a past calculation.
+     * Recalls the result of a past calculation; does nothing if there is no calculation at that
+     * position.
      *
      * @param index the position, 0 being the most recent
+     * @throws IndexOutOfBoundsException if the index is negative
      */
     public void historyRecall(int index) {
-        engine.recall(history.get(index).result());
+        if (index < history.size()) {
+            engine.recall(history.get(index).result());
+        }
     }
 
     /**
@@ -104,6 +188,33 @@ public final class Calculator {
      */
     public void historyClear() {
         history.clear();
+    }
+
+    /**
+     * Returns the text of the main display.
+     *
+     * @return the display text
+     */
+    public String displayText() {
+        return engine.displayText();
+    }
+
+    /**
+     * Returns the text of the expression line.
+     *
+     * @return the expression text
+     */
+    public String expressionText() {
+        return engine.expressionText();
+    }
+
+    /**
+     * Tells whether an error is shown.
+     *
+     * @return {@code true} if an error is shown
+     */
+    public boolean isError() {
+        return engine.isError();
     }
 
     /**
@@ -145,10 +256,24 @@ public final class Calculator {
         history.restore(memento.history());
     }
 
+    /**
+     * Returns the engine, for tests in this package.
+     *
+     * @return the engine
+     */
+    CalculatorEngine engine() {
+        return engine;
+    }
+
     private void withShownValue(Consumer<BigDecimal> action) {
-        if (!engine.isError()) {
+        if (engine.isError()) {
+            return;
+        }
+        try {
             action.accept(engine.currentValue());
             engine.commitEntry();
+        } catch (CalculationException e) {
+            engine.signalError(e.kind());
         }
     }
 }

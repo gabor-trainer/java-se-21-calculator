@@ -163,9 +163,8 @@ class CalculatorControllerTest {
         Calculator calculator = new Calculator(FORMATTER);
         UndoRedoManager<CalculatorMemento> undoRedo = new UndoRedoManager<>(1);
 
-        assertThatNullPointerException().isThrownBy(() -> new CalculatorController(null, FORMATTER, undoRedo));
-        assertThatNullPointerException().isThrownBy(() -> new CalculatorController(calculator, null, undoRedo));
-        assertThatNullPointerException().isThrownBy(() -> new CalculatorController(calculator, FORMATTER, null));
+        assertThatNullPointerException().isThrownBy(() -> new CalculatorController(null, undoRedo));
+        assertThatNullPointerException().isThrownBy(() -> new CalculatorController(calculator, null));
         assertThatNullPointerException().isThrownBy(() -> controller.execute(null));
         assertThatNullPointerException().isThrownBy(() -> controller.addListener(null));
     }

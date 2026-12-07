@@ -226,7 +226,9 @@ class CalculatorEngineTest {
                 "1/4=|1 ÷ 4 =|0.25",
                 "2/3=|2 ÷ 3 =|0.6666666666666667",
                 "1/3*3=|0.3333333333333333 × 3 =|1",
-                "0.1+0.2=|0.1 + 0.2 =|0.3"
+                "0.1+0.2=|0.1 + 0.2 =|0.3",
+                "1/3*3-1=|1 − 1 =|0",
+                "10/3*3-10=|10 − 10 =|0"
         })
         void computes(String keys, String expression, String display) {
             press(keys);
@@ -387,6 +389,18 @@ class CalculatorEngineTest {
         }
 
         @Test
+        void negateRemovesASignLeftOnZero() {
+            press("0.5nb");
+            assertScreen("", "-0.");
+
+            press("n");
+            assertScreen("", "0.");
+
+            press("n");
+            assertScreen("", "0.");
+        }
+
+        @Test
         void negateLeavesZeroUnsigned() {
             press("0.n");
 
@@ -436,7 +450,7 @@ class CalculatorEngineTest {
             press("%");
 
             assertThat(engine.isError()).isTrue();
-            assertScreen("1e+9999 + 1e+9999%", "Overflow");
+            assertScreen("1.e+9999 + 1.e+9999%", "Overflow");
         }
     }
 
@@ -467,11 +481,11 @@ class CalculatorEngineTest {
             press("*");
             engine.recall(new BigDecimal("1e4000"));
             press("=");
-            assertScreen("1e+5000 × 1e+4000 =", "1e+9000");
+            assertScreen("1.e+5000 × 1.e+4000 =", "1.e+9000");
 
             press("=");
 
-            assertScreen("1e+9000 × 1e+4000 =", "Overflow");
+            assertScreen("1.e+9000 × 1.e+4000 =", "Overflow");
         }
 
         @Test
@@ -514,6 +528,26 @@ class CalculatorEngineTest {
             press("5/0=3=");
 
             assertScreen("3 =", "3");
+        }
+    }
+
+    @Nested
+    @DisplayName("signalled errors")
+    class SignalledErrors {
+
+        @Test
+        void showTheErrorAndKeepTheExpression() {
+            press("5+3");
+
+            engine.signalError(ErrorKind.OVERFLOW);
+
+            assertThat(engine.isError()).isTrue();
+            assertScreen("5 +", "Overflow");
+        }
+
+        @Test
+        void rejectNullKind() {
+            assertThatNullPointerException().isThrownBy(() -> engine.signalError(null));
         }
     }
 

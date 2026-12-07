@@ -23,6 +23,6 @@ public record DigitCommand(int digit) implements Command {
 
     @Override
     public void execute(Calculator calculator) {
-        calculator.engine().inputDigit(digit);
+        calculator.inputDigit(digit);
     }
 }

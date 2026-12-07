@@ -2,7 +2,6 @@ package hu.training.calculator.command;
 
 import hu.training.calculator.core.BinaryOperation;
 import hu.training.calculator.core.Calculator;
-import hu.training.calculator.core.CalculatorEngine;
 import hu.training.calculator.core.UnaryOperation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,7 +14,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ParameterizedCommandsTest {
@@ -23,16 +21,11 @@ class ParameterizedCommandsTest {
     @Mock
     private Calculator calculator;
 
-    @Mock
-    private CalculatorEngine engine;
-
     @Test
     void digitTypesItsDigit() {
-        when(calculator.engine()).thenReturn(engine);
-
         new DigitCommand(7).execute(calculator);
 
-        verify(engine).inputDigit(7);
+        verify(calculator).inputDigit(7);
     }
 
     @ParameterizedTest
@@ -49,20 +42,16 @@ class ParameterizedCommandsTest {
 
     @Test
     void binaryOperationPressesItsOperator() {
-        when(calculator.engine()).thenReturn(engine);
-
         new BinaryOperationCommand(BinaryOperation.DIVIDE).execute(calculator);
 
-        verify(engine).applyBinary(BinaryOperation.DIVIDE);
+        verify(calculator).applyBinary(BinaryOperation.DIVIDE);
     }
 
     @Test
     void unaryOperationAppliesItsOperation() {
-        when(calculator.engine()).thenReturn(engine);
-
         new UnaryOperationCommand(UnaryOperation.SQUARE_ROOT).execute(calculator);
 
-        verify(engine).applyUnary(UnaryOperation.SQUARE_ROOT);
+        verify(calculator).applyUnary(UnaryOperation.SQUARE_ROOT);
     }
 
     @Test

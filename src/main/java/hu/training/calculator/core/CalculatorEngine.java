@@ -247,6 +247,17 @@ public final class CalculatorEngine {
     }
 
     /**
+     * Shows an error that arose outside the engine, such as a memory overflow, keeping the current
+     * expression line.
+     *
+     * @param kind the kind of error
+     */
+    public void signalError(ErrorKind kind) {
+        Objects.requireNonNull(kind, "kind");
+        fail(kind, expressionText());
+    }
+
+    /**
      * Ends the number being typed, so the next digit starts a new one. Used after memory
      * operations.
      */
@@ -354,7 +365,8 @@ public final class CalculatorEngine {
     }
 
     private void negateEntry() {
-        if (value.signum() == 0) {
+        // Zero is never given a sign, but a sign left over from editing ("-0.") can be removed.
+        if (value.signum() == 0 && !entry.startsWith(MINUS)) {
             return;
         }
         entry = entry.startsWith(MINUS) ? entry.substring(1) : MINUS + entry;

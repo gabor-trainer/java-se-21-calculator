@@ -5,19 +5,26 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The completed calculations, the most recent first.
+ * The completed calculations, the most recent first. Only the most recent
+ * {@value #CAPACITY} are kept.
  */
 public final class History {
+
+    /** The number of calculations kept. */
+    public static final int CAPACITY = 100;
 
     private final List<Calculation> calculations = new ArrayList<>();
 
     /**
-     * Records a calculation.
+     * Records a calculation, dropping the oldest one beyond the capacity.
      *
      * @param calculation the calculation
      */
     public void add(Calculation calculation) {
         calculations.addFirst(Objects.requireNonNull(calculation, "calculation"));
+        if (calculations.size() > CAPACITY) {
+            calculations.removeLast();
+        }
     }
 
     /**
@@ -25,6 +32,15 @@ public final class History {
      */
     public void clear() {
         calculations.clear();
+    }
+
+    /**
+     * Returns the number of recorded calculations.
+     *
+     * @return the number of calculations
+     */
+    public int size() {
+        return calculations.size();
     }
 
     /**

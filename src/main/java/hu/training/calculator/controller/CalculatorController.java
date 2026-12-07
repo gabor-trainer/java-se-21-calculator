@@ -23,7 +23,6 @@ public final class CalculatorController {
     public static final int UNDO_CAPACITY = 100;
 
     private final Calculator calculator;
-    private final NumberFormatter formatter;
     private final UndoRedoManager<CalculatorMemento> undoRedo;
     private final List<CalculatorListener> listeners = new CopyOnWriteArrayList<>();
 
@@ -31,13 +30,10 @@ public final class CalculatorController {
      * Creates a controller.
      *
      * @param calculator the model
-     * @param formatter  formats memory and history values
      * @param undoRedo   keeps the undo and redo steps
      */
-    public CalculatorController(Calculator calculator, NumberFormatter formatter,
-                                UndoRedoManager<CalculatorMemento> undoRedo) {
+    public CalculatorController(Calculator calculator, UndoRedoManager<CalculatorMemento> undoRedo) {
         this.calculator = Objects.requireNonNull(calculator, "calculator");
-        this.formatter = Objects.requireNonNull(formatter, "formatter");
         this.undoRedo = Objects.requireNonNull(undoRedo, "undoRedo");
     }
 
@@ -48,7 +44,7 @@ public final class CalculatorController {
      * @return the controller
      */
     public static CalculatorController create(NumberFormatter formatter) {
-        return new CalculatorController(new Calculator(formatter), formatter, new UndoRedoManager<>(UNDO_CAPACITY));
+        return new CalculatorController(new Calculator(formatter), new UndoRedoManager<>(UNDO_CAPACITY));
     }
 
     /**
@@ -104,10 +100,11 @@ public final class CalculatorController {
      * @return the view model
      */
     public DisplayModel model() {
+        NumberFormatter formatter = calculator.formatter();
         return new DisplayModel(
-                calculator.engine().displayText(),
-                calculator.engine().expressionText(),
-                calculator.engine().isError(),
+                calculator.displayText(),
+                calculator.expressionText(),
+                calculator.isError(),
                 calculator.memoryValues().stream().map(formatter::format).toList(),
                 calculator.calculations().stream()
                         .map(calculation -> new HistoryItem(calculation.expression(), formatter.format(calculation.result())))

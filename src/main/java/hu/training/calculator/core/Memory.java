@@ -19,13 +19,15 @@ public final class Memory {
      * @param value the value
      */
     public void store(BigDecimal value) {
-        values.addFirst(Objects.requireNonNull(value, "value"));
+        values.addFirst(Objects.requireNonNull(value, "value").stripTrailingZeros());
     }
 
     /**
      * Adds to the most recent value, or stores the value if memory is empty (M+).
      *
      * @param value the value to add
+     * @throws CalculationException with {@link ErrorKind#OVERFLOW} if the sum is too large; the
+     *                              memory is then left unchanged
      */
     public void add(BigDecimal value) {
         combine(value);
@@ -35,6 +37,8 @@ public final class Memory {
      * Subtracts from the most recent value, or stores its negation if memory is empty (M−).
      *
      * @param value the value to subtract
+     * @throws CalculationException with {@link ErrorKind#OVERFLOW} if the difference is too large;
+     *                              the memory is then left unchanged
      */
     public void subtract(BigDecimal value) {
         combine(value.negate());
@@ -54,6 +58,15 @@ public final class Memory {
      */
     public boolean isEmpty() {
         return values.isEmpty();
+    }
+
+    /**
+     * Returns the number of stored values.
+     *
+     * @return the number of values
+     */
+    public int size() {
+        return values.size();
     }
 
     /**
@@ -90,9 +103,9 @@ public final class Memory {
     private void combine(BigDecimal value) {
         Objects.requireNonNull(value, "value");
         if (values.isEmpty()) {
-            values.add(value);
+            values.add(value.stripTrailingZeros());
         } else {
-            values.set(0, values.getFirst().add(value, Arithmetic.CONTEXT));
+            values.set(0, Arithmetic.add(values.getFirst(), value));
         }
     }
 }

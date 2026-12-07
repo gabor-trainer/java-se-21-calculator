@@ -68,6 +68,39 @@ class MemoryTest {
     }
 
     @Test
+    void keepsValuesWithoutTrailingZeros() {
+        memory.store(number("5.00"));
+        memory.add(number("1.0"));
+        memory.store(number("2.50"));
+
+        assertThat(memory.values()).containsExactly(number("2.5"), number("6"));
+    }
+
+    @Test
+    void addToEmptyMemoryRemovesTrailingZeros() {
+        memory.add(number("3.0"));
+
+        assertThat(memory.values()).containsExactly(number("3"));
+    }
+
+    @Test
+    void overflowLeavesTheMemoryUnchanged() {
+        memory.store(number("9e9999"));
+
+        assertThatExceptionOfType(CalculationException.class).isThrownBy(() -> memory.add(number("9e9999")));
+
+        assertThat(memory.values()).containsExactly(number("9e9999"));
+    }
+
+    @Test
+    void sizeCountsTheValues() {
+        memory.store(number("1"));
+        memory.store(number("2"));
+
+        assertThat(memory.size()).isEqualTo(2);
+    }
+
+    @Test
     void clearRemovesEverything() {
         memory.store(number("1"));
 

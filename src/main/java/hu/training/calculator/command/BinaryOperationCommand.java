@@ -23,6 +23,6 @@ public record BinaryOperationCommand(BinaryOperation operation) implements Comma
 
     @Override
     public void execute(Calculator calculator) {
-        calculator.engine().applyBinary(operation);
+        calculator.applyBinary(operation);
     }
 }

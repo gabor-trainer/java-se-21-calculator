@@ -10,22 +10,22 @@ import java.util.function.Consumer;
 public enum BasicCommand implements Command {
 
     /** Types the decimal separator. */
-    DECIMAL_POINT(calculator -> calculator.engine().inputDecimalPoint()),
+    DECIMAL_POINT(Calculator::inputDecimalPoint),
 
     /** Presses the percent key. */
-    PERCENT(calculator -> calculator.engine().percent()),
+    PERCENT(Calculator::percent),
 
     /** Presses equals. */
     EQUALS(Calculator::evaluate),
 
     /** Clears everything (C). */
-    CLEAR(calculator -> calculator.engine().clear()),
+    CLEAR(Calculator::clear),
 
     /** Clears the current entry (CE). */
-    CLEAR_ENTRY(calculator -> calculator.engine().clearEntry()),
+    CLEAR_ENTRY(Calculator::clearEntry),
 
     /** Deletes the last typed character. */
-    BACKSPACE(calculator -> calculator.engine().backspace()),
+    BACKSPACE(Calculator::backspace),
 
     /** Stores the shown value in memory (MS). */
     MEMORY_STORE(Calculator::memoryStore),

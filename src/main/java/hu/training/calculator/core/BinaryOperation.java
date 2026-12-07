@@ -14,7 +14,7 @@ public enum BinaryOperation {
     ADD("+", true) {
         @Override
         BigDecimal compute(BigDecimal left, BigDecimal right) {
-            return left.add(right, Arithmetic.CONTEXT);
+            return Arithmetic.add(left, right);
         }
     },
 
@@ -22,7 +22,7 @@ public enum BinaryOperation {
     SUBTRACT("\u2212", true) {
         @Override
         BigDecimal compute(BigDecimal left, BigDecimal right) {
-            return left.subtract(right, Arithmetic.CONTEXT);
+            return Arithmetic.add(left, right.negate());
         }
     },
 

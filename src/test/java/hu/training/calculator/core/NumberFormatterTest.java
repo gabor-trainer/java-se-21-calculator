@@ -32,11 +32,11 @@ class NumberFormatterTest {
             "0.6666666666666666666666666666666667|0.6666666666666667",
             "0.9999999999999999999999999999999999|1",
             "9999999999999999|9,999,999,999,999,999",
-            "10000000000000000|1e+16",
+            "10000000000000000|1.e+16",
             "150000000000000000000|1.5e+20",
             "-1234567890123456789|-1.234567890123457e+18",
             "0.0000000000000001|0.0000000000000001",
-            "0.00000000000000001|1e-17",
+            "0.00000000000000001|1.e-17",
             "0.00000003333333333333333333|3.333333333333333e-8"
     })
     void formatsComputedValues(String value, String expected) {
@@ -61,6 +61,7 @@ class NumberFormatterTest {
 
         assertThat(hungarian.format(new BigDecimal("1234567.25"))).isEqualTo("1 234 567,25");
         assertThat(hungarian.format(new BigDecimal("1.5e20"))).isEqualTo("1,5e+20");
+        assertThat(hungarian.format(new BigDecimal("1e20"))).isEqualTo("1,e+20");
         assertThat(hungarian.decimalSeparator()).isEqualTo(',');
     }
 
