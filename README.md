@@ -1,0 +1,115 @@
+# Calculator
+
+A desktop calculator in Java 21 and Swing, modelled on the Windows 11 Calculator in *Standard* mode.
+It has memory, history, undo/redo and keyboard support.
+
+## Features
+
+- **Arithmetic and functions:** `+ − × ÷`, percent, `1/x`, `x²`, `√x` and `+/−`.
+- **Immediate execution, as in Windows:**
+  - operators chain without precedence (`2 + 3 × 4 =` gives `20`);
+  - pressing `=` again repeats the last operation (`2 + 3 = =` gives `8`);
+  - `5 + =` gives `10`.
+- **Precise arithmetic:** `BigDecimal` with 34 significant digits. The display shows up to 16 digits, with digit grouping and
+  scientific notation (`1.e+16`) for very large or small values.
+- **Clear error messages:** for example *Cannot divide by zero*, *Result is undefined*, *Invalid input* and *Overflow*.
+- **Memory:** `MC`, `MR`, `M+`, `M−` and `MS`. Stored values form a stack, and `M∨` opens the list of them.
+- **History:** the 100 most recent calculations. Click an entry to reuse its result.
+- **Undo/redo:** covers every change, including memory and history (`Ctrl+Z` / `Ctrl+Y`, or the ≡ menu).
+- **Keep on top:** the button next to the title keeps the window above other windows.
+
+## Requirements
+
+- JDK 21 or newer.
+- Nothing else: the Maven Wrapper downloads Maven 3.10.2 on first use.
+
+## Build and run
+
+```shell
+./mvnw verify                                  # compile, test, enforce 100% coverage, package
+java -jar target/calculator-1.0.0-SNAPSHOT.jar # run the packaged application
+./mvnw compile exec:java                       # or run straight from the sources
+```
+
+On Windows, use `mvnw.cmd` in place of `./mvnw`.
+
+## Keyboard shortcuts
+
+| Key | Action | Key | Action |
+|---|---|---|---|
+| `0`–`9` | Digits (main row and numpad) | `Esc` | Close the open panel, otherwise C |
+| `.` or `,` | Decimal separator | `Delete` | CE |
+| `+ - * /` | Operators | `Backspace` | Delete last digit |
+| `Enter` or `=` | Equals | `F9` | `+/−` |
+| `%` | Percent | `r` | `1/x` |
+| `q` | `x²` | `@` | `√x` |
+| `Ctrl+M` | MS | `Ctrl+R` | MR |
+| `Ctrl+P` | M+ | `Ctrl+Q` | M− |
+| `Ctrl+L` | MC | `Ctrl+H` | Show or hide history |
+| `Ctrl+Z` | Undo | `Ctrl+Y` | Redo |
+
+## Architecture
+
+The application follows **Model–View–Controller**. Each layer depends only on the layers below it.
+
+```
+ui ──► controller ──► command ──► core
+```
+
+| Package | Responsibility |
+|---|---|
+| `core` | The model, which has no UI dependencies: `CalculatorEngine` (input state machine), `BinaryOperation` / `UnaryOperation`, `NumberFormatter`, `Memory`, `History`, and the `Calculator` facade |
+| `command` | One immutable command per user action |
+| `controller` | `CalculatorController`: executes commands, keeps undo/redo, publishes a `DisplayModel` to the views |
+| `ui` | Swing view: custom-painted keys, vector icons, display, flyouts and key bindings |
+
+### Design patterns
+
+| Pattern | Where |
+|---|---|
+| Command | The sealed `Command` hierarchy (`DigitCommand`, `BinaryOperationCommand`, `BasicCommand`, …). Buttons and keyboard shortcuts share the same commands. |
+| Memento | `Calculator` and `CalculatorEngine` are the originators. `CalculatorMemento` and `EngineState` are the mementos. `UndoRedoManager` is the caretaker. An undo step is recorded only if a command changed the state. |
+| Observer | `CalculatorController` notifies `CalculatorListener`s, such as `CalculatorPanel`, with an immutable `DisplayModel`. |
+| Strategy | Each `BinaryOperation` and `UnaryOperation` constant computes its own result and describes itself in the expression line. In the UI, `EnablePolicy` (when a key is enabled) and `ButtonState` (colours) are strategies too. |
+| Template Method | `BinaryOperation.apply` and `UnaryOperation.apply` call an operation-specific `compute` step, then normalize the result in a shared way. `KeyButtonUI` customizes Swing's `BasicButtonUI`. |
+| Facade | `Calculator` hides the engine, memory and history behind one interface. |
+| Factory | `KeypadFactory` builds the keypad from the declarative `KeySpecs` table. |
+
+## Quality gates
+
+`./mvnw verify` fails the build if any of these is not met:
+
+- **Compiler warnings:** none are allowed (`-Xlint:all`, `failOnWarning`).
+- **Build environment:** Maven Enforcer requires Java 21 or newer and Maven 3.9 or newer, pinned plugin versions and converging
+  dependencies.
+- **Coverage:** **100% instruction, branch, line and method coverage** (JaCoCo).
+  - The one exception is `CalculatorApplication`. It only creates the `JFrame`, which a headless test JVM cannot do.
+  - All window content lives in `CalculatorPanel`, which is fully tested.
+
+The tests use JUnit 5, AssertJ and Mockito, and run headless (`java.awt.headless=true`), so they also run on CI servers
+without a display.
+
+### Coverage reports
+
+Every `./mvnw test` writes the HTML, XML and CSV coverage reports to `target/site/jacoco/`. For the full report, open
+`target/site/jacoco/index.html`. For a summary per package on the console, run:
+
+```shell
+sh scripts/coverage-summary.sh
+```
+
+The GitHub Actions workflow (`.github/workflows/build.yml`) runs `./mvnw verify`. It publishes the same summary in the job
+summary and uploads the HTML report as an artifact.
+
+## Project layout
+
+```
+pom.xml                         Maven build and quality gates
+mvnw, mvnw.cmd, .mvn/           Maven Wrapper
+src/main/java/hu/training/calculator/
+    CalculatorApplication.java  Entry point: creates the window
+    core/ command/ controller/ ui/
+src/test/java/...               Unit tests, mirroring the main packages
+scripts/coverage-summary.sh     Coverage summary from the JaCoCo CSV report
+.github/workflows/build.yml     CI build
+```
