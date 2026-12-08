@@ -15,8 +15,8 @@ This project is a Claude Code proof of concept.
 
 ## The original prompt
 
-The whole project was started by a single prompt, given together with the screenshot. It is translated from Hungarian
-and condensed here:
+The whole project was started by a single prompt, dictated in Hungarian and given together with the screenshot. It is
+translated and condensed here:
 
 > Set up an industry-standard Java 21 Maven project (`pom.xml`, standard directory layout; all tools are already installed).
 > Build a fully working calculator with an aesthetic user interface very similar to the attached screenshot. Write
