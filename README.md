@@ -129,6 +129,23 @@ The user guide is available as a PDF: [docs/Calculator-User-Guide.pdf](docs/Calc
 - **Flyouts:** history, memory and the ≡ menu open over the keypad as in the original. Clicking outside a flyout closes it, and it
   can also be used from the keyboard. Every key has an accessible name for screen readers.
 
+## Key symbols and icons
+
+No third-party images, icon sets or fonts are used or bundled. The packaged jar contains only the project's own
+classes, and the application has no runtime dependencies.
+
+- **Vector glyphs:** the operator signs (`÷ × − + =`), the backspace key (⌫), the menu (☰), the history clock, the
+  keep-on-top button, the trash can and the chevron of `M∨` are line drawings on a 16 × 16 grid. They are defined in the
+  project's own source code (`IconShape`) and painted with Java 2D. The window icon is drawn the same way (`AppIcon`).
+- **Formula labels:** `¹⁄ₓ`, `x²`, `²√x` and `+/−` are composed by `FormulaIcon` from standard Unicode characters:
+  digits, `x`, `+`, `/`, `⁄` (U+2044 fraction slash), `√` (U+221A square root) and `−` (U+2212 minus sign). Some of
+  them are raised, lowered or set in italics.
+- **Fonts:** all text is drawn with fonts already installed on the computer: Segoe UI when it is available, otherwise
+  Java's logical `SansSerif` font. The italic `x` uses Java's logical `Serif` font. The program refers to these fonts by
+  name only and does not redistribute them.
+
+As a result, no third-party licence applies to the key symbols and icons.
+
 ## Requirements
 
 - JDK 21 or newer.
