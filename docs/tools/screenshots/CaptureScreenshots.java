@@ -1,4 +1,3 @@
-import hu.training.calculator.controller.CalculatorController;
 import hu.training.calculator.core.NumberFormatter;
 import hu.training.calculator.ui.CalculatorPanel;
 
@@ -23,14 +22,14 @@ import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
 
 /**
- * Renders the calculator window content into PNG images for the user manual.
+ * Renders the calculator window content into PNG images for the user guide, with US English number format.
  *
  * <p>The tool only uses the compiled application; it never changes it. Every scenario starts a
  * fresh calculator and drives it by clicking its buttons, found by component name, exactly as a
  * user would.
  *
  * <p>Usage, from the project root, after {@code mvnw package}:
- * <pre>java -cp target/calculator-1.0.0-SNAPSHOT.jar docs/tools/screenshots/CaptureScreenshots.java docs/kezikonyv/kepek</pre>
+ * <pre>java -cp target/calculator-1.0.0-SNAPSHOT.jar docs/tools/screenshots/CaptureScreenshots.java docs/user-guide/images</pre>
  */
 public final class CaptureScreenshots {
 
@@ -41,40 +40,40 @@ public final class CaptureScreenshots {
     }
 
     public static void main(String[] args) throws Exception {
-        Path target = Path.of(args.length > 0 ? args[0] : "docs/kezikonyv/kepek");
+        Path target = Path.of(args.length > 0 ? args[0] : "docs/user-guide/images");
         Files.createDirectories(target);
         SwingUtilities.invokeAndWait(() -> {
-            capture(target, "kezdokepernyo", panel -> { });
-            capture(target, "folyamatban-levo-muvelet", panel ->
+            capture(target, "start-screen", panel -> { });
+            capture(target, "operation-in-progress", panel ->
                     click(panel, "key.1", "key.2", "key.3", "key.4", "key.decimal", "key.5", "key.add",
                             "key.6", "key.7", "key.8"));
-            capture(target, "eredmeny", panel ->
+            capture(target, "result", panel ->
                     click(panel, "key.1", "key.2", "key.3", "key.4", "key.decimal", "key.5", "key.add",
                             "key.6", "key.7", "key.8", "key.equals"));
-            capture(target, "fuggveny-a-kifejezessorban", panel ->
+            capture(target, "function-in-expression", panel ->
                     click(panel, "key.5", "key.add", "key.3", "key.square", "key.squareRoot"));
-            capture(target, "hibauzenet", panel ->
+            capture(target, "error-message", panel ->
                     click(panel, "key.5", "key.divide", "key.0", "key.equals"));
-            capture(target, "tudomanyos-jeloles", panel -> {
+            capture(target, "scientific-notation", panel -> {
                 for (int i = 0; i < 16; i++) {
                     click(panel, "key.9");
                 }
                 click(panel, "key.add", "key.1", "key.equals");
             });
-            capture(target, "memorialista", panel -> {
+            capture(target, "memory-list", panel -> {
                 click(panel, "key.2", "key.5", "memory.store");
                 click(panel, "key.1", "key.0", "key.0", "memory.store");
                 click(panel, "key.4", "key.2", "memory.store", "key.8", "memory.add");
                 click(panel, "memory.list");
             });
-            capture(target, "elozmenyek", panel -> {
+            capture(target, "history", panel -> {
                 click(panel, "key.2", "key.add", "key.3", "key.multiply", "key.4", "key.equals");
                 click(panel, "key.1", "key.0", "key.0", "key.subtract", "key.1", "key.5", "key.percent",
                         "key.equals");
                 click(panel, "key.1", "key.divide", "key.3", "key.equals");
                 click(panel, "header.history");
             });
-            capture(target, "kezelofelulet-reszei", panel ->
+            capture(target, "ui-parts", panel ->
                     click(panel, "key.1", "key.2", "key.3", "key.4", "key.decimal", "key.5", "key.add",
                             "key.6", "key.7", "key.8"), ANNOTATED);
             capture(target, "menu", panel -> {
@@ -114,10 +113,9 @@ public final class CaptureScreenshots {
     }
 
     private static void capture(Path directory, String name, Scenario scenario, List<Callout> callouts) {
-        NumberFormatter formatter = NumberFormatter.forLocale(Locale.forLanguageTag("hu-HU"));
-        CalculatorController controller = CalculatorController.create(formatter);
+        NumberFormatter formatter = NumberFormatter.forLocale(Locale.US);
         JFrame frame = new JFrame("Calculator");
-        CalculatorPanel panel = new CalculatorPanel(controller, formatter.decimalSeparator(), keepOnTop -> { });
+        CalculatorPanel panel = CalculatorPanel.create(formatter, true, keepOnTop -> { });
         frame.setContentPane(panel);
         frame.pack();
         scenario.play(panel);

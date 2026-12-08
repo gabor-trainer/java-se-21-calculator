@@ -1,34 +1,35 @@
-# Dokumentáció
+# Documentation
 
-Ez a mappa a Calculator program magyar nyelvű felhasználói kézikönyvét tartalmazza. A kézikönyv
-forrása Markdown, a terjesztett változata PDF.
+This folder holds the English user guide of the Calculator program. The guide is written in Markdown and distributed as
+a PDF: [Calculator-User-Guide.pdf](Calculator-User-Guide.pdf).
 
-## Szerkezet
+## Layout
 
 ```
 docs/
-├── README.md                     ez a leírás
-├── kezikonyv/                    a kézikönyv forrása
-│   ├── kezikonyv.json            címadatok és a fejezetek sorrendje
-│   ├── fejezetek/                fejezetenként egy Markdown-fájl (01–12)
-│   ├── fuggelekek/               függelékek (A, B)
-│   └── kepek/                    képernyőképek
+├── README.md                       this description
+├── Calculator-User-Guide.pdf       the finished user guide (copied from build/)
+├── user-guide/                     source of the guide
+│   ├── user-guide.json             title data and the order of the chapters
+│   ├── chapters/                   one Markdown file per chapter (01–12)
+│   ├── appendices/                 appendices (A, B)
+│   └── images/                     screenshots
 ├── tools/
-│   ├── pdf/                      PDF-generáló eszköz (Node.js)
+│   ├── pdf/                        PDF build tool (Node.js)
 │   │   ├── build-pdf.mjs
-│   │   ├── kezikonyv.css         nyomtatási stíluslap
+│   │   ├── user-guide.css          print stylesheet
 │   │   └── package.json
 │   └── screenshots/
-│       └── CaptureScreenshots.java   képernyőkép-készítő
-└── build/                        generált kimenet (nincs verziókezelve)
-    └── Calculator-felhasznaloi-kezikonyv.pdf
+│       └── CaptureScreenshots.java screenshot tool
+└── build/                          generated output (not under version control)
+    └── Calculator-User-Guide.pdf
 ```
 
-## A PDF előállítása
+## Building the PDF
 
-Szükséges: Node.js 20 vagy újabb, valamint egy Chromium-alapú böngésző (Microsoft Edge vagy Google
-Chrome). Az eszköz a szokásos helyeken megkeresi a böngészőt. Ha nem találja, a `BROWSER_PATH`
-környezeti változóban adható meg az elérési útja.
+Requirements: Node.js 20 or newer, and a Chromium-based browser (Microsoft Edge or Google Chrome). The tool looks for the
+browser in the usual locations. If it does not find one, set the `BROWSER_PATH` environment variable to the browser
+executable.
 
 ```shell
 cd docs/tools/pdf
@@ -36,43 +37,42 @@ npm install
 npm run build
 ```
 
-Az eredmény: `docs/build/Calculator-felhasznaloi-kezikonyv.pdf`. Mellette a köztes
-`docs/build/kezikonyv.html` is megmarad, amely böngészőben megnyitva a PDF oldalképét mutatja.
+The result is `docs/build/Calculator-User-Guide.pdf`. The intermediate `docs/build/user-guide.html` is kept next to it;
+opened in a browser, it shows the page layout of the PDF. To publish a new version, copy the PDF over
+`docs/Calculator-User-Guide.pdf`.
 
-Az eszköz a következő lépéseket végzi el:
+The tool performs these steps:
 
-1. A `kezikonyv.json` sorrendjében HTML-lé alakítja a fejezeteket és a függelékeket (`marked`).
-2. Számozza a fejezeteket és az ábrákat, horgonyt ad a címsoroknak, és a fejezetek közötti
-   `*.md`-hivatkozásokat belső hivatkozásokká alakítja. A hibás hivatkozások miatt a build leáll.
-3. Elkészíti a borítót és a tartalomjegyzéket.
-4. A Paged.js tördeli az oldalakat: A4-es méret, élőfej a fejezetcímmel, oldalszámok, oldalszámok a
-   tartalomjegyzékben.
-5. A böngésző PDF-be nyomtat (`playwright-core`). A PDF könyvjelzőket kap, és címkézett (akadálymentes) lesz.
+1. Converts the chapters and appendices to HTML, in the order given in `user-guide.json` (`marked`).
+2. Numbers the chapters and figures, gives the headings anchors, and turns `*.md` links between chapters into links
+   within the document. The build stops on a broken link.
+3. Creates the cover and the table of contents.
+4. Paged.js lays out the pages: A4 size, running header with the chapter title, page numbers, and page numbers in the
+   table of contents.
+5. The browser prints the PDF (`playwright-core`). The PDF gets bookmarks and is tagged (accessible).
 
-## A képernyőképek frissítése
+## Updating the screenshots
 
-A `kepek` mappa képeit a `CaptureScreenshots.java` állítja elő a lefordított programból. Az eszköz a
-gombok megnyomásával előállítja a kívánt állapotot, majd az ablak tartalmát PNG-képként menti. A
-program forráskódját nem módosítja. A projekt gyökérmappájából:
+The images in the `images` folder are produced from the compiled program by `CaptureScreenshots.java`. The tool clicks
+the keys to reach the required state, then saves the window content as a PNG image, with the US English number format.
+It does not change the program's source code. From the project root:
 
 ```shell
 mvnw.cmd package -DskipTests
-java -cp target/calculator-1.0.0-SNAPSHOT.jar docs/tools/screenshots/CaptureScreenshots.java docs/kezikonyv/kepek
+java -cp target/calculator-1.0.0-SNAPSHOT.jar docs/tools/screenshots/CaptureScreenshots.java docs/user-guide/images
 ```
 
-## Írási szabályok
+## Writing rules
 
-- Egy fejezet egy fájl, a fájl egyetlen `#` címsorral kezdődik. A fejezetszámot a build adja hozzá,
-  ezért a címben nem szerepel.
-- A tartalomjegyzékbe a `#` és a `##` címsorok kerülnek be.
-- A fejezetek közötti hivatkozás a cél fájljára mutat, szükség esetén horgonnyal együtt, például
-  `[Memória](07-memoria.md)` vagy
-  `[A végrehajtás sorrendje](04-szamok-bevitele-es-alapmuveletek.md#a-vegrehajtas-sorrendje)`. A
-  horgony a címsor ékezet nélküli, kisbetűs, kötőjeles alakja.
-- A csak egy képet tartalmazó bekezdésből számozott ábra lesz, az ábraaláírás a kép alternatív szövege.
-- A `> **Tipp:**`, `> **Megjegyzés:**` és `> **Fontos:**` kezdetű idézetblokkokból színes keretes
-  kiemelés lesz.
-- A billentyűket `<kbd>` elem jelöli, a gombnyomás-sorozatokat pedig a `` `5` `+` `3` `=` `` formájú
-  kódrészletek.
-- A program angol feliratait eredeti formájukban, dőlt betűvel idézzük, és megadjuk a magyar
-  jelentésüket is.
+- One chapter is one file, and the file starts with a single `#` heading. The build adds the chapter number, so the
+  title does not contain it.
+- The `#` and `##` headings go into the table of contents.
+- A link between chapters points to the target file, with an anchor if needed, for example `[Memory](07-memory.md)` or
+  `[Order of execution](04-entering-numbers-and-basic-operations.md#order-of-execution)`. The anchor is the lowercase,
+  hyphenated form of the heading, without accents or punctuation.
+- A paragraph that contains only an image becomes a numbered figure, and the image's alternative text becomes the
+  caption.
+- Blockquotes that start with `> **Tip:**`, `> **Note:**` or `> **Important:**` become coloured callout boxes.
+- Keys are marked with the `<kbd>` element, and key press sequences with code spans of the form `` `5` `+` `3` `=` ``.
+- Text shown by the program is quoted in italics, exactly as it appears on screen.
+- Numbers are written in the US English format (`1,234.5`), as on the screenshots.

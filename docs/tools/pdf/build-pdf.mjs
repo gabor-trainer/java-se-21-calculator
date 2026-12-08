@@ -1,11 +1,11 @@
-// Builds the user manual PDF from the Markdown chapters listed in docs/kezikonyv/kezikonyv.json.
+// Builds the user guide PDF from the Markdown chapters listed in docs/user-guide/user-guide.json.
 //
 // Steps: Markdown -> one HTML book (cover, table of contents, numbered chapters and appendices)
 // -> Paged.js pagination (running headers, page numbers, page numbers in the table of contents)
 // -> PDF printed by a locally installed Chromium-based browser (Microsoft Edge or Google Chrome).
 //
 // Usage (from docs/tools/pdf):  npm install  &&  npm run build
-// Output:                       docs/build/<output name from kezikonyv.json>
+// Output:                       docs/build/<output name from user-guide.json>
 // Browser override:             set BROWSER_PATH to the browser executable.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,13 +16,13 @@ import { chromium } from 'playwright-core';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const docsDir = resolve(here, '..', '..');
-const manualDir = join(docsDir, 'kezikonyv');
+const manualDir = join(docsDir, 'user-guide');
 const buildDir = join(docsDir, 'build');
-const manifest = JSON.parse(readFileSync(join(manualDir, 'kezikonyv.json'), 'utf8'));
+const manifest = JSON.parse(readFileSync(join(manualDir, 'user-guide.json'), 'utf8'));
 
 marked.setOptions({ gfm: true });
 
-/** Turns heading text into an ASCII anchor: "Normálalak (tudományos jelölés)" -> "normalalak-tudomanyos-jeloles". */
+/** Turns heading text into an ASCII anchor: "Order of execution" -> "order-of-execution"; accents are dropped. */
 function slugify(text) {
   return decodeEntities(text.replace(/<[^>]+>/g, ''))
     .normalize('NFD')
@@ -50,7 +50,7 @@ function escapeHtml(text) {
 const usedIds = new Set();
 
 function uniqueId(slug) {
-  let id = slug || 'szakasz';
+  let id = slug || 'section';
   for (let n = 2; usedIds.has(id); n++) {
     id = `${slug}-${n}`;
   }
@@ -91,12 +91,12 @@ function renderPart(file, label, kind) {
     figureNumber++;
     const target = relative(buildDir, resolve(dirname(path), decodeURI(src))).split('\\').join('/');
     return `<figure><img src="${encodeURI(target)}" alt="${alt}"><figcaption>`
-      + `<span class="figure-number">${figureNumber}. ábra</span> ${alt}</figcaption></figure>`;
+      + `<span class="figure-number">Figure ${figureNumber}.</span> ${alt}</figcaption></figure>`;
   });
 
-  // Callout boxes: blockquotes starting with "Tipp:", "Megjegyzés:" or "Fontos:".
-  html = html.replace(/<blockquote>\s*<p><strong>(Tipp|Megjegyzés|Fontos):<\/strong>/g, (match, kindText) => {
-    const cssClass = { Tipp: 'tip', Megjegyzés: 'note', Fontos: 'warning' }[kindText];
+  // Callout boxes: blockquotes starting with "Tip:", "Note:" or "Important:".
+  html = html.replace(/<blockquote>\s*<p><strong>(Tip|Note|Important):<\/strong>/g, (match, kindText) => {
+    const cssClass = { Tip: 'tip', Note: 'note', Important: 'warning' }[kindText];
     return `<blockquote class="callout ${cssClass}"><p><strong>${kindText}:</strong>`;
   });
 
@@ -104,12 +104,12 @@ function renderPart(file, label, kind) {
 }
 
 const parts = [
-  ...manifest.chapters.map((file, i) => renderPart(file, `${i + 1}. fejezet`, 'chapter')),
+  ...manifest.chapters.map((file, i) => renderPart(file, `Chapter ${i + 1}`, 'chapter')),
   ...manifest.appendices.map((file, i) =>
-    renderPart(file, `${String.fromCharCode(65 + i)}. függelék`, 'appendix')),
+    renderPart(file, `Appendix ${String.fromCharCode(65 + i)}`, 'appendix')),
 ];
 
-// Links between Markdown files ("07-memoria.md", "../fuggelekek/a-muszaki-adatok.md#x") become in-document links.
+// Links between Markdown files ("07-memory.md", "../appendices/a-technical-specifications.md#x") become in-document links.
 const anchorsByFile = new Map(parts.map((part) => [basename(part.file), part.anchors]));
 const missing = [];
 for (const part of parts) {
@@ -139,7 +139,7 @@ const tocHtml = parts
 
 const pagedPolyfill = relative(buildDir, join(here, 'node_modules', 'pagedjs', 'dist', 'paged.polyfill.js'))
   .split('\\').join('/');
-const stylesheet = relative(buildDir, join(here, 'kezikonyv.css')).split('\\').join('/');
+const stylesheet = relative(buildDir, join(here, 'user-guide.css')).split('\\').join('/');
 
 const document = `<!DOCTYPE html>
 <html lang="${manifest.language}">
@@ -160,14 +160,14 @@ const document = `<!DOCTYPE html>
     <h1 class="cover-title">${escapeHtml(manifest.subtitle)}</h1>
     <p class="cover-description">${escapeHtml(manifest.description)}</p>
   </div>
-  <img class="cover-image" src="${relative(buildDir, join(manualDir, 'kepek', 'kezdokepernyo.png')).split('\\').join('/')}" alt="">
+  <img class="cover-image" src="${relative(buildDir, join(manualDir, 'images', 'start-screen.png')).split('\\').join('/')}" alt="">
   <div class="cover-meta">
-    <p>Verzió: ${escapeHtml(manifest.version)}</p>
+    <p>Version ${escapeHtml(manifest.version)}</p>
     <p>${escapeHtml(manifest.date)}</p>
   </div>
 </section>
 <nav class="toc">
-  <h2 class="toc-title">Tartalomjegyzék</h2>
+  <h2 class="toc-title">Contents</h2>
   <ul>
 ${tocHtml}
   </ul>
@@ -178,7 +178,7 @@ ${parts.map((part) => `<section class="${part.kind}">\n${part.html}\n</section>`
 `;
 
 mkdirSync(buildDir, { recursive: true });
-const htmlPath = join(buildDir, 'kezikonyv.html');
+const htmlPath = join(buildDir, 'user-guide.html');
 writeFileSync(htmlPath, document, 'utf8');
 console.log(`HTML: ${htmlPath}`);
 
@@ -219,7 +219,7 @@ try {
     outline: true,
     tagged: true,
   });
-  console.log(`PDF:  ${pdfPath} (${pageCount} oldal)`);
+  console.log(`PDF:  ${pdfPath} (${pageCount} pages)`);
 } finally {
   await browser.close();
 }

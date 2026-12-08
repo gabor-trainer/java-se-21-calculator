@@ -1,4 +1,4 @@
-/* Print stylesheet of the user manual, paginated by Paged.js. */
+/* Print stylesheet of the user guide, paginated by Paged.js. */
 
 :root {
   --accent: #1f6d78;
@@ -30,7 +30,7 @@
   }
 
   @top-right {
-    content: "Calculator – Felhasználói kézikönyv";
+    content: "Calculator – User Guide";
     font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     font-size: 8.5pt;
     color: var(--muted);
@@ -429,6 +429,6 @@ th code {
 }
 
 /* The annotated overview needs a larger size for its numbered callouts to be legible. */
-figure img[src*="kezelofelulet-reszei"] {
+figure img[src*="ui-parts"] {
   width: 84mm;
 }

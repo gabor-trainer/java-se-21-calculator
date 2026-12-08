@@ -53,7 +53,8 @@ For comparison, the project was built in 1 hour, with 5–10 minutes of human ti
 - Files are grouped by path:
   - `src/main` is production code;
   - `src/test` is test code;
-  - `docs/tools` and the manual manifest `docs/kezikonyv/kezikonyv.json` are documentation tooling;
+  - `docs/tools` and the manual manifest (`docs/kezikonyv/kezikonyv.json` at that commit, now
+    `docs/user-guide/user-guide.json`) are documentation tooling;
   - the remaining Markdown files are documentation;
   - everything else is build and CI.
 
@@ -102,11 +103,13 @@ A desktop calculator in Java 21 and Swing, modelled on the calculator in the ref
 It has memory, history, undo/redo and keyboard support.
 
 <p align="center">
-  <img src="docs/kezikonyv/kepek/eredmeny.png" alt="The calculator after computing 1 234,5 + 678" width="300">
+  <img src="docs/user-guide/images/result.png" alt="The calculator after computing 1,234.5 + 678" width="300">
   &nbsp;&nbsp;
-  <img src="docs/kezikonyv/kepek/elozmenyek.png" alt="The calculator with the history flyout open" width="300">
+  <img src="docs/user-guide/images/history.png" alt="The calculator with the history flyout open" width="300">
 </p>
-<p align="center"><em>Left: a finished calculation. Right: the history flyout. Separators follow the regional settings (here Hungarian).</em></p>
+<p align="center"><em>Left: a finished calculation. Right: the history flyout. Separators follow the regional settings (here US English).</em></p>
+
+The user guide is available as a PDF: [docs/Calculator-User-Guide.pdf](docs/Calculator-User-Guide.pdf).
 
 ## Features
 
@@ -224,4 +227,7 @@ src/main/java/hu/training/calculator/
 src/test/java/...               Unit tests, mirroring the main packages
 scripts/coverage-summary.sh     Coverage summary from the JaCoCo CSV report
 .github/workflows/build.yml     CI build
+docs/Calculator-User-Guide.pdf  User guide (PDF)
+docs/user-guide/               User guide sources: Markdown chapters and screenshots
+docs/tools/                    PDF build and screenshot tools (see docs/README.md)
 ```

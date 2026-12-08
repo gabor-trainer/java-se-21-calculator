@@ -1,0 +1,27 @@
+{
+  "title": "Calculator",
+  "subtitle": "User Guide",
+  "description": "A desktop calculator modelled on the Standard mode of Windows 11 Calculator",
+  "version": "1.0.0-SNAPSHOT",
+  "date": "December 2026",
+  "language": "en",
+  "output": "Calculator-User-Guide.pdf",
+  "chapters": [
+    "chapters/01-introduction.md",
+    "chapters/02-installation-and-startup.md",
+    "chapters/03-the-user-interface.md",
+    "chapters/04-entering-numbers-and-basic-operations.md",
+    "chapters/05-functions-and-percentages.md",
+    "chapters/06-the-display-and-number-format.md",
+    "chapters/07-memory.md",
+    "chapters/08-history.md",
+    "chapters/09-undo-and-redo.md",
+    "chapters/10-keyboard-shortcuts.md",
+    "chapters/11-error-messages-and-troubleshooting.md",
+    "chapters/12-frequently-asked-questions.md"
+  ],
+  "appendices": [
+    "appendices/a-technical-specifications.md",
+    "appendices/b-glossary.md"
+  ]
+}

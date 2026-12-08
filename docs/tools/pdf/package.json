@@ -1,8 +1,8 @@
 {
-  "name": "calculator-manual-pdf",
+  "name": "calculator-user-guide-pdf",
   "version": "1.0.0",
   "private": true,
-  "description": "Builds the Hungarian user manual PDF of the calculator from its Markdown sources",
+  "description": "Builds the user guide PDF of the calculator from its Markdown sources",
   "type": "module",
   "scripts": {
     "build": "node build-pdf.mjs"
