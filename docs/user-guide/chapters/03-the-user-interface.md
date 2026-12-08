@@ -30,9 +30,6 @@ spreadsheet or a web page.
 When switched on, the button's icon changes and its tooltip becomes *Back to full view*. Click it again to return the
 window to normal behaviour.
 
-> **Note:** Unlike Windows Calculator, the program does not switch to a compact view here: the size and content of
-> the window stay the same.
-
 ## The display
 
 The display has two lines:

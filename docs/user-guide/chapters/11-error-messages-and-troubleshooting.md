@@ -45,7 +45,7 @@ There are several ways to continue from an error message:
 | The program does not start, and the `java` command is not recognized. | Java is not installed, or it is not on the search path (`PATH`). | Install a Java 21 or newer runtime, then open a new command prompt. |
 | An `UnsupportedClassVersionError` message appears at startup. | The installed Java is too old. | Install Java 21 or newer. To check: `java -version`. |
 | Double-clicking the `.jar` file does nothing, or opens an archive program. | The `.jar` file type is not associated with Java. | Start the program from the command line: `java -jar calculator-1.0.0-SNAPSHOT.jar`. |
-| The text and icons look different from the pictures in this guide. | The *Segoe UI* font is not available (for example on a system other than Windows). | This is not an error: the program works correctly with the system font too. |
+| The text and icons look different from the pictures in this guide. | The *Segoe UI* font is not installed on the computer. | This is not an error: the program works correctly with the system font too. |
 | The numbers use different separators than this guide. | The operating system's regional format is not US English. | This is not an error: the program follows the regional settings. See [Number format](06-the-display-and-number-format.md#number-format). |
 | A key is grey and cannot be pressed. | The key cannot be used in the current situation (empty memory or error message). | See [Disabled keys](03-the-user-interface.md#disabled-keys). After an error, press **C**. |
 | Numbers cannot be typed on the keyboard. | The calculator window is not active. | Click the calculator window, then try again. |

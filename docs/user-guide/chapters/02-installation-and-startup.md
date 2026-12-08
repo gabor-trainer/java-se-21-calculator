@@ -4,10 +4,10 @@
 
 | Component | Requirement |
 |---|---|
-| Operating system | Any operating system with a graphical interface that runs Java (Windows, macOS, Linux). The program follows the look of Windows 11, so it looks best there. |
+| Operating system | Any operating system with a graphical interface that runs Java (Windows, macOS, Linux). |
 | Java | Java 21 or newer runtime (JRE or JDK). |
 | Screen | At least 320 × 470 pixels of free space for the window. |
-| Font | The program uses the Windows *Segoe UI Variable* or *Segoe UI* font. If neither is available, it uses the system's default font. |
+| Font | The program uses the *Segoe UI Variable* or *Segoe UI* font. If neither is available, it uses the system's default font. |
 
 The program needs no installation. It does not write to the registry and does not create any files on the computer.
 

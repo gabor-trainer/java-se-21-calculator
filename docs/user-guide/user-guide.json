@@ -1,7 +1,7 @@
 {
   "title": "Calculator",
   "subtitle": "User Guide",
-  "description": "A desktop calculator modelled on the Standard mode of Windows 11 Calculator",
+  "description": "A desktop calculator for everyday calculations",
   "version": "1.0.0-SNAPSHOT",
   "date": "December 2026",
   "language": "en",

@@ -1,8 +1,7 @@
 # Introduction
 
-**Calculator** is a desktop calculator application. Its look and behaviour follow the *Standard* mode of the
-calculator built into Windows 11. The program is written in Java, so it runs on any computer that has a Java 21 or
-newer runtime installed.
+**Calculator** is a desktop calculator application for everyday calculations. The program is written in Java, so it
+runs on any computer that has a Java 21 or newer runtime installed.
 
 This guide explains how to use the program from an everyday user's point of view: how to start it, what the keys and
 the display show, how to carry out calculations, and what to do when the program shows an error message.
@@ -11,7 +10,7 @@ the display show, how to carry out calculations, and what to do when the program
 
 - **Basic operations:** addition, subtraction, multiplication and division.
 - **Functions:** percentage, reciprocal (1/x), square (x²), square root (√x) and sign change (+/−).
-- **Immediate execution, as in Windows:** operations are carried out in the order they are entered, and pressing the
+- **Immediate execution:** operations are carried out in the order they are entered, and pressing the
   equals key again repeats the last operation.
 - **Precise arithmetic:** internally the program calculates with 34 significant digits. The display shows up to 16
   digits, grouped in thousands. Very large and very small numbers are shown in scientific notation.

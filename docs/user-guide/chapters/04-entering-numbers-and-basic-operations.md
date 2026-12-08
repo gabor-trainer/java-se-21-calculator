@@ -65,9 +65,8 @@ A simple calculation goes like this:
 
 ## Order of execution
 
-Like the *Standard* mode of Windows Calculator, the program uses **immediate execution**: it carries out the operations
-in the order in which they were entered. The usual mathematical rule of “multiplication and division before addition”
-does **not** apply here.
+The program uses **immediate execution**: it carries out the operations in the order in which they were entered. The
+usual mathematical rule of “multiplication and division before addition” does **not** apply here.
 
 | Key presses | Result | Explanation |
 |---|---|---|

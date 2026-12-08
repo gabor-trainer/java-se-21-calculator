@@ -54,7 +54,7 @@ not work.
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | undo |
 | <kbd>Ctrl</kbd>+<kbd>Y</kbd> | redo |
 | <kbd>Esc</kbd> | close the open flyout |
-| <kbd>Alt</kbd>+<kbd>F4</kbd> | exit the program (the standard Windows shortcut) |
+| <kbd>Alt</kbd>+<kbd>F4</kbd> | close the window and exit the program |
 
 > **Note:** On many keyboard layouts some characters can be typed only with a modifier key. For example, <kbd>%</kbd>
 > is <kbd>Shift</kbd>+<kbd>5</kbd>, and <kbd>@</kbd> is <kbd>Shift</kbd>+<kbd>2</kbd> on the US layout. The program

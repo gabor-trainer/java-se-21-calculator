@@ -2,14 +2,13 @@
 
 ### Why does the program not follow the mathematical order of operations?
 
-The program follows the *Standard* mode of Windows Calculator, which, like conventional pocket calculators, carries out
-every operation immediately, in the order of input. This way the intermediate result is visible after every step. In
-detail: [Order of execution](04-entering-numbers-and-basic-operations.md#order-of-execution).
+Like conventional pocket calculators, the program carries out every operation immediately, in the order of input.
+This way the intermediate result is visible after every step. In detail: [Order of execution](04-entering-numbers-and-basic-operations.md#order-of-execution).
 
 ### Why does `50` `%` give `0`?
 
 The percent key makes sense only with an operation in progress, because only then does it know what to take the
-percentage of. Without an operation the result is `0`, just as in Windows Calculator. In detail:
+percentage of. Without an operation the result is `0`. In detail:
 [Percentages](05-functions-and-percentages.md#percentages).
 
 ### What is the difference between the C and CE keys?

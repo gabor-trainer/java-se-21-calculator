@@ -47,7 +47,7 @@ Scientific notation is used when
 - the absolute value of the number reaches 10¹⁶ (for example `9999999999999999` `+` `1` `=`), or
 - writing the number exactly would need more than 16 decimal places (for example `1` `÷` `3000` `=`).
 
-As in Windows Calculator, scientific notation shows the decimal point even when no digit follows it (`1.e+16`).
+In scientific notation, the decimal point is shown even when no digit follows it (`1.e+16`).
 
 ![A large number in scientific notation](../images/scientific-notation.png)
 
