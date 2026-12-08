@@ -131,6 +131,12 @@ The user guide is available as a PDF: [docs/Calculator-User-Guide.pdf](docs/Calc
 
 ## Key symbols and icons
 
+All artwork of the user interface is original: Claude Code designed it autonomously as vector graphics written in
+code, in [`IconShape`](src/main/java/hu/training/calculator/ui/IconShape.java),
+[`AppIcon`](src/main/java/hu/training/calculator/ui/AppIcon.java) and
+[`FormulaIcon`](src/main/java/hu/training/calculator/ui/FormulaIcon.java). No image files exist; every icon is drawn at
+run time, so it stays sharp at any window size.
+
 No third-party images, icon sets or fonts are used or bundled. The packaged jar contains only the project's own
 classes, and the application has no runtime dependencies.
 
