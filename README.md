@@ -5,14 +5,33 @@
 >
 > | | |
 > |---|---|
-> | **Input** | A single screenshot of the Windows 11 Calculator, nothing else |
+> | **Input** | A single screenshot of a calculator program, nothing else |
 > | **Method** | Clean-room implementation: no source code, specification or design documents of the original were used |
 > | **Design** | Claude Code made every architectural decision on its own |
 > | **Design patterns** | Gang of Four patterns wherever they fit. Undo/redo is built on the **Command** pattern, together with **Memento** snapshots (see [Design patterns](#design-patterns)) |
 > | **Time** | 1 hour in total |
 > | **Cost** | USD 27.30 in API usage |
 
-A desktop calculator in Java 21 and Swing, modelled on the Windows 11 Calculator in *Standard* mode.
+## The original prompt
+
+The whole project was started by a single prompt, given together with the screenshot. It is translated from Hungarian
+and condensed here:
+
+> Set up an industry-standard Java 21 Maven project (`pom.xml`, standard directory layout; all tools are already installed).
+> Build a fully working calculator with an aesthetic user interface very similar to the attached screenshot. Write
+> well-structured Java that follows best practices, use Gang of Four design patterns wherever possible, and leave no
+> technical debt. Cover the entire source code with unit tests at full coverage, using JUnit and, if needed, a mocking
+> framework of your choice. Choose the UI technology yourself (an ANSI console, Swing or anything else), but do not
+> overcomplicate it, and make it at least minimally aesthetic.
+>
+> Do not ask me questions, because I will not have time to answer. Make every architectural decision on your own, and
+> work autonomously with parallel agents until you reach the definition of done: a fully tested, professionally
+> implemented Java application whose user interface closely resembles the one I gave you, and a calculator that works.
+> Optional nice-to-have: undo/redo. If anything could block you, raise it now, not two hours into the work.
+
+## About the application
+
+A desktop calculator in Java 21 and Swing, modelled on the calculator in the reference screenshot (*Standard* mode).
 It has memory, history, undo/redo and keyboard support.
 
 <p align="center">
@@ -25,7 +44,7 @@ It has memory, history, undo/redo and keyboard support.
 ## Features
 
 - **Arithmetic and functions:** `+ − × ÷`, percent, `1/x`, `x²`, `√x` and `+/−`.
-- **Immediate execution, as in Windows:**
+- **Immediate execution, as in the original:**
   - operators chain without precedence (`2 + 3 × 4 =` gives `20`);
   - pressing `=` again repeats the last operation (`2 + 3 = =` gives `8`);
   - `5 + =` gives `10`.
@@ -37,7 +56,7 @@ It has memory, history, undo/redo and keyboard support.
 - **History:** the 100 most recent calculations. Click an entry to reuse its result.
 - **Undo/redo:** covers every change, including memory and history (`Ctrl+Z` / `Ctrl+Y`, or the ≡ menu).
 - **Keep on top:** the button next to the title keeps the window above other windows.
-- **Flyouts:** history, memory and the ≡ menu open over the keypad as in Windows. Clicking outside a flyout closes it, and it
+- **Flyouts:** history, memory and the ≡ menu open over the keypad as in the original. Clicking outside a flyout closes it, and it
   can also be used from the keyboard. Every key has an accessible name for screen readers.
 
 ## Requirements
