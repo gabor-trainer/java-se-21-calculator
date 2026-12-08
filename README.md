@@ -1,7 +1,26 @@
 # Calculator
 
+> [!IMPORTANT]
+> **This project is a Claude Code proof of concept.**
+>
+> | | |
+> |---|---|
+> | **Input** | A single screenshot of the Windows 11 Calculator, nothing else |
+> | **Method** | Clean-room implementation: no source code, specification or design documents of the original were used |
+> | **Design** | Claude Code made every architectural decision on its own |
+> | **Design patterns** | Gang of Four patterns wherever they fit. Undo/redo is built on the **Command** pattern, together with **Memento** snapshots (see [Design patterns](#design-patterns)) |
+> | **Time** | 1 hour in total |
+> | **Cost** | USD 27.30 in API usage |
+
 A desktop calculator in Java 21 and Swing, modelled on the Windows 11 Calculator in *Standard* mode.
 It has memory, history, undo/redo and keyboard support.
+
+<p align="center">
+  <img src="docs/kezikonyv/kepek/eredmeny.png" alt="The calculator after computing 1 234,5 + 678" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/kezikonyv/kepek/elozmenyek.png" alt="The calculator with the history flyout open" width="300">
+</p>
+<p align="center"><em>Left: a finished calculation. Right: the history flyout. Separators follow the regional settings (here Hungarian).</em></p>
 
 ## Features
 
