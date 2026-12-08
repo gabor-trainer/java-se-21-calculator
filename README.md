@@ -10,7 +10,7 @@ This project is a Claude Code proof of concept.
 - **Design:** Claude Code made every architectural decision on its own.
 - **Design patterns:** Gang of Four patterns wherever they fit. Undo/redo is built on the **Command** pattern, together
   with **Memento** snapshots (see [Design patterns](#design-patterns)).
-- **Time:** 1 hour in total. Typing the prompt and all other human involvement took only 5–10 minutes.
+- **Time:** 1 hour in total. Dictating the prompt into a microphone and all other human involvement took only 5–10 minutes.
 - **Cost:** USD 27.30 in API usage.
 
 ## The original prompt
